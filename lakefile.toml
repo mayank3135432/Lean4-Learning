@@ -20,7 +20,7 @@ rev = "main" # Replace this with `rev = "v4.XX.X"` to add LeanHammer for an earl
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.30.0"
+rev = "v4.32.0"
 
 
 [[require]]

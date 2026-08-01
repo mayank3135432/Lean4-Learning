@@ -1,4 +1,3 @@
-import Paperproof
 @[grind]
 inductive myList (α : Type) where
   | nil : myList α
