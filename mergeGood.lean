@@ -24,9 +24,6 @@ def myvar : isSorted [1,2,3,4] := by
 #check myvar
 #print myvar
 
-
-
-
 @[grind, simp]
 def h_l (a : List ℕ) : List ℕ :=
   a.take ((a.length + 1) / 2)

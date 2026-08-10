@@ -1,17 +1,25 @@
 import Mathlib.Logic.Relation
 import Mathlib.Logic.Function.Basic   -- optional, often useful
-
+import Mathlib.Order.WellFounded
+import Hammer
 #eval 1 + 1
 
+
+--#print Transitive
+
+def isReflexive (r : α → α → Prop) : Prop := ∀ a : α, r a a
+def isSymm (r : α → α → Prop) : Prop := ∀ a b : α, r a b → r b a
+def isTransitive (r : α → α → Prop) : Prop := ∀ a b c : α, r a b → r b c → r a c
 
 @[grind]
 inductive TransGen {α : Sort u} (r : α → α → Prop) : α → α → Prop
   | single {x y : α} : r x y → TransGen r x y
   | tail {x y z : α} : TransGen r x y → r y z → TransGen r x z
 
-theorem TransGen.transitive {α : Sort u} {r : α → α → Prop} {a b c} :
-  TransGen r a b → TransGen r b c → TransGen r a c := by
-  intro hab hbc
+theorem TransGen.transitive {α : Sort u} {r : α → α → Prop} :
+  isTransitive (TransGen r) := by
+  unfold isTransitive
+  intro a b c hab hbc
   induction hbc with
   | single h => exact TransGen.tail hab h
   | tail _ h ih => exact TransGen.tail ih h
@@ -61,21 +69,6 @@ theorem EqvGen.transitive {α : Sort u} {r : α → α → Prop} {a b c} :
   | symm _ _ => grind
   | trans _ h ih => grind [ReflTransGen]
 
-
-/-
-inductive JoinGen {α : Sort u} (r : α → α → Prop) : α → α → Prop :=
-  | rel x y : r x y → JoinGen r x y
-  | refl x : JoinGen r x x
-  | symm x y : JoinGen r x y → JoinGen r y x
-  | join x y z : ReflTransGen r x z → ReflTransGen r y z → JoinGen r x y
- -/
-
-/-
-inductive JoinGen {α : Sort u} (r : α → α → Prop) : α → α → Prop where
-  | join x y z : ReflTransGen r x z → ReflTransGen r y z → JoinGen r x y
- -/
-#check Relation.EqvGen.rel
-
 namespace ARS
 
 universe u
@@ -85,9 +78,6 @@ abbrev ARS (α : Type u) := α → α → Prop
 
 variable {α β γ : Type u}
 
-/-!
-## Composition of relations
--/
 
 /-- Composition of two relations. -/
 def RelComp (R : α → β → Prop) (S : β → γ → Prop) :
@@ -96,9 +86,6 @@ def RelComp (R : α → β → Prop) (S : β → γ → Prop) :
 
 
 infixr:80 " ;; " => RelComp
-/-!
-## Derived relations
--/
 
 variable (R : ARS α)
 
@@ -106,12 +93,7 @@ variable (R : ARS α)
 def idRel : ARS α :=
   fun a b => a = b
 
-/--
-n-fold composition of a relation.
 
-pow 0 = identity
-pow (n+1) = R ;; pow n
--/
 def pow : Nat → ARS α
 | 0 => idRel
 | n + 1 => R ;; pow n
@@ -129,7 +111,7 @@ abbrev reflTrans := ReflTransGen R -- →∗
 
 abbrev symmTrans := TransGen (symm R)
 
-abbrev symmReflTrans := ReflTransGen (symm R) --↔∗
+abbrev symmReflTrans := ReflTransGen (symm R) -- ↔∗
 
 abbrev equiv := EqvGen R
 
@@ -146,20 +128,71 @@ def Normalizing : Prop := ∀ a : α, ∃ a' : α, isnormalformof R a' a
 def Terminating : Prop :=
   WellFounded (fun a b => R b a)
 
+def confluent : Prop := ∀ x y z : α, reflTrans R x y → reflTrans R x z → joinable R y z
+def semi_confluent : Prop := ∀ x y z : α, R x y → reflTrans R x z → joinable R y z
+def locally_confluent : Prop := ∀ x y z : α, R x y → R x z → joinable R y z
 
 end ARS
 #check WellFounded
-theorem Termination_implies_Normalizing : ARS.Terminating R → ARS.Normalizing R := by
+#check wellFounded_iff_isEmpty_descending_chain
+example {R : ARS.ARS α} : ARS.Terminating R → ARS.Normalizing R := by
+  unfold ARS.Terminating
+  rw [wellFounded_iff_isEmpty_descending_chain]
   intro hT
-  unfold ARS.Terminating at hT
+
   unfold ARS.Normalizing
   intro a
   unfold ARS.isnormalformof
   unfold ARS.isnormalform
+
   induction hT with
-  | intro h =>
+  | mk h =>
+    simp at h
+
+    sorry
+
+example {R : ARS.ARS α} : ARS.Terminating R → ARS.Normalizing R := by
+  by_contra
+  simp only [Classical.not_imp] at this
+  obtain ⟨hL, hR⟩ := this
+  unfold ARS.Terminating at hL
+  rw [wellFounded_iff_isEmpty_descending_chain] at hL
+  unfold ARS.Normalizing at hR
+  unfold ARS.isnormalformof at hR
+  unfold ARS.isnormalform at hR
+  simp only [not_forall, not_exists, not_and, not_not] at hR
+  rcases hR with ⟨y, hy⟩
+  induction hL with
+  | mk hfoo =>
+    simp at hfoo
+    have : ¬ (∀ (a : ℕ → α), ∃ x, ¬R (a x) (a (x + 1))) := by
+      simp
+
+      sorry
+    grind
+
+
+def ARS.WellInd (R : ARS.ARS α) :=
+  ∀ P : α → Prop, (∀ a : α, (∀ b : α, R a b → (P b)) → (P a)) → ∀ a : α, P a
+
+theorem ARS.hInd {R : ARS.ARS α} {P : α → Prop} : ARS.Terminating R ↔ ARS.WellInd R :=  by
+  constructor
+  · contrapose
+    sorry
+  · intro hI
+    sorry
+
+def ARS.WellStrongInd (R : ARS.ARS α) :=
+  ∀ P : α → Prop, (∀ a : α, (∀ b : α, ARS.trans R a b → (P b)) → (P a)) → ∀ a : α, P a
+
+example (R : ARS.ARS α) : ARS.WellInd R ↔ ARS.WellStrongInd R := by
   sorry
 
+example (R : ARS.ARS α) : ARS.confluent R → ARS.locally_confluent R := by sorry
+example (R : ARS.ARS α) : ¬ ARS.locally_confluent R → ARS.confluent R := by sorry
+
+theorem Newmen_lemma (R : ARS.ARS α) : ARS.locally_confluent R → ARS.Terminating R → ARS.confluent R := by
+  sorry
 
 
 #check Relation.flip_comp
@@ -168,37 +201,12 @@ theorem Termination_implies_Normalizing : ARS.Terminating R → ARS.Normalizing 
 #check ARS.joinable
 #print ARS.isnormalformof
 
-#check (Type 1) → (Type 2)
---def foo (x : Type 2)
-def foo (n : Nat) := (Type 3)
-def seq {α β γ : Type u} (f : α → β) (g : β → γ) := fun x => g ( f (x))
-#check foo
-#check type_of% foo
-#check seq
-#check type_of% seq
-#check type_of% type_of% seq
-#check (Nat → Nat) → (Nat → Nat) → Nat
+-- Standard infix usage
+#eval 1 + 2      -- Returns 3
 
-#check List
-#check [Nat, Prop, Bool]
+-- Prefix usage using a backslash
+--#eval (\+) 1 2     -- Returns 3
+-- turns out Gemini is wrong. Who could have guessed ??
 
 
-def listEq [BEq α] (l1 l2 : List α) : Bool :=
-  match l1, l2 with
-  | [], [] => true
-  | x::xs , y::ys => (x == y) ∧ listEq xs ys
-  | _, _ => false
-
-#check listEq
-#check type_of% listEq
-
-#eval listEq [1,2] [4,2]
-#eval listEq [1,2] [1,2]
-
-#print Nat
-#check (inferInstance : BEq Nat)
---#check (inferInstance : DecidableEq Prop)
-#check (inferInstance : DecidableEq Bool)
-#check (inferInstance : DecidableEq Nat)
---#check (inferInstance : BEq Type)
---#eval Nat = Nat
+#check Type → Prop
