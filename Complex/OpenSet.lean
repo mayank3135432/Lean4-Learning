@@ -14,8 +14,7 @@ def isOpen (S : Set ℂ) : Prop :=
     ∀ x ∈ S, ∃ ε : { x : ℝ // 0 < x }, ∀ a ∈ Ball ε x, a ∈ S
 
 
-example (z : ℂ) : ‖z - 4‖ ≥ ‖z‖ ↔ z.re ≥ 2 := by
-
+example (z : ℂ) : ‖z - 4‖ ≤ ‖z‖ ↔ z.re ≥ 2 := by
     sorry
 
 

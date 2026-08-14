@@ -210,26 +210,15 @@ theorem imo2006_shortlist_A2 (a : ℕ → ℝ) (h0 : a 0 = - 1) (h : ∀ n ≥ 1
     have hfin : a (m + 1) = (1/(m + 2)) * ∑ k ∈ Finset.Icc 0 (m - 1), (a (m - k) * (m - k))/((k + 1)*(k + 2)) := by -- stupid mistake, 0 to m-1, NOT 0 to m
       have temp1 : (-1) * (m + 1) / (m + 2) * (a 0 / (m + 1)+ ∑ k ∈ Finset.Icc 0 (m - 1), a (m - k) / (k + 1)) = (-1) * (m + 1)/(m + 2) * 0 := congrArg (fun x : ℝ => (-1) * (m + 1)/(m + 2) * x) hTerm2
       rw [mul_zero] at temp1
-      #check  Mathlib.Tactic.LinearCombination'.pf_add_c
-      #check  Mathlib.Tactic.LinearCombination'.add_pf
-      have hadded_term := Mathlib.Tactic.LinearCombination hTerm1 temp1
+      have hadded_term : (a (m + 1) + a 0 / (↑m + 2) + ∑ k ∈ Finset.Icc 0 (m - 1), a (m - k) / (↑k + 2))
+        + (-1 * (↑m + 1) / (↑m + 2) * (a 0 / (↑m + 1) + ∑ k ∈ Finset.Icc 0 (m - 1), a (m - k) / (↑k + 1))) = 0 := by
+        linear_combination (hTerm1 + temp1)
       -- pure algebric manipulation
       simp at hadded_term
       simp [mul_add, Finset.mul_sum] at hadded_term
       simp [h0] at hadded_term
       have : ((-1 : ℝ) + -↑m) / (↑m + 2) * (-1 / (↑m + 1)) = 1 / (↑m + 2) := by
-        have : ((-1 : ℝ) + -↑m) = - (↑m + 1) := by
-          simp
-        rw [this]
-        have : ((-1 : ℝ) / (↑m + 1)) = - (1 / (↑m + 1)) := by
-          ring
-        rw [this]
-        rw [←neg_mul_comm]
-        have : (-(↑m + (1 : ℝ)) / (↑m + 2)) =  - ((↑m + (1 : ℝ)) / (↑m + 2)) := by
-          ring
-        rw [this]
-        rw [InvolutiveNeg.neg_neg]
-        field_simp
+        grind
       rw [this] at hadded_term
       ring_nf at hadded_term
       field_simp at hadded_term
@@ -243,7 +232,7 @@ theorem imo2006_shortlist_A2 (a : ℕ → ℝ) (h0 : a 0 = - 1) (h : ∀ n ≥ 1
       -- (look at ./output.lean )
 
       convert eq_neg_of_add_eq_zero_left hadded_term using 1;
-      ring_nf
+      · ring_nf
       rw [ Finset.mul_sum _ _ _ ]
       rw [ ← Finset.sum_neg_distrib ]
       refine' Finset.sum_congr rfl fun x _ => _
@@ -253,7 +242,7 @@ theorem imo2006_shortlist_A2 (a : ℕ → ℝ) (h0 : a 0 = - 1) (h : ∀ n ≥ 1
 
     have hpos1 : (1 : ℝ) / (↑m + 2) > 0 := by
       apply div_pos
-      simp
+      · grind
       have : 3 ≤ m + 2 := by
         exact Nat.le_add_of_sub_le hmas
       positivity

@@ -239,7 +239,127 @@ theorem ConfluentImpliesLocallyConfluentent (R : ars.ARS α) :
   -- Apply the confluence hypothesis h to the lifted steps
   exact h x y z hxy_star hxz_star
 
+
+
+-- ONLY TILL THIS
+
+
+/- Theorem 2.1.5 TRaAt -/
+theorem ChurchRosserIffConfluent (R : ars.ARS α) : ars.ChurchRosser R ↔ ars.confluent R := by
+  constructor
+  · unfold ars.ChurchRosser
+    unfold ars.confluent
+    intro hcr a b c hab hac
+    specialize hcr b c
+    have t₁ : ars.symmReflTrans R b a := by
+      sorry
+
+    have : ars.symmReflTrans R b c := by
+      unfold ars.symmReflTrans
+      --apply ReflTransGen.tail t₁
+      sorry
+    grind
+  · unfold ars.confluent
+    unfold ars.ChurchRosser
+    intro hconf a b
+    specialize hconf a a b
+    constructor
+    · intro hsymm
+      specialize hconf (by grind)
+      have : ars.reflTrans R a b := by
+        sorry
+      exact hconf this
+    · unfold ars.joinable
+      intro hjoin
+      rcases hjoin with ⟨c, hc⟩
+      have t₁ : ars.symmReflTrans R a c := sorry
+      have t₂ : ars.symmReflTrans R b c := sorry
+      sorry
+
 example : ∃ R : ars.ARS α, ¬ (ars.locally_confluent R → ars.confluent R) := by sorry
 
 theorem Newmen_lemma (R : ars.ARS α) : ars.locally_confluent R → ars.Terminating R → ars.confluent R := by
   sorry
+
+
+
+
+/-
+R is transitive iff R* is transitive
+ -/
+lemma Acc_iff_of_iff {α : Sort u} {r₁ r₂ : α → α → Prop} (h : ∀ x y, r₁ x y ↔ r₂ x y) (x : α) :
+    Acc r₁ x ↔ Acc r₂ x := by
+  constructor
+  · intro h1
+    induction h1 with
+    | intro x _ ih =>
+      apply Acc.intro
+      intro y hy
+      exact ih y ((h y x).mpr hy)
+  · intro h2
+    induction h2 with
+    | intro x _ ih =>
+      apply Acc.intro
+      intro y hy
+      exact ih y ((h y x).mp hy)
+
+lemma wellFounded_iff_of_iff {α : Sort u} {r₁ r₂ : α → α → Prop} (h : ∀ x y, r₁ x y ↔ r₂ x y) :
+    WellFounded r₁ ↔ WellFounded r₂ := by
+  constructor
+  · intro wf
+    apply WellFounded.intro
+    intro x
+    exact (Acc_iff_of_iff h x).mp (wf.apply x)
+  · intro wf
+    apply WellFounded.intro
+    intro x
+    exact (Acc_iff_of_iff h x).mpr (wf.apply x)
+
+-- If an element is accessible in r, it is accessible in TransGen r
+lemma Acc_transGen {α : Sort u} {r : α → α → Prop} {x : α} (h : Acc r x) : Acc (TransGen r) x := by
+  induction h with
+  | intro x _ ih =>
+    apply Acc.intro
+    intro y hy
+    cases hy with
+    | single h_yx => exact ih y h_yx
+    | tail h_yz h_zx =>
+      have ih_z : Acc (TransGen r) _ := ih _ h_zx
+      cases ih_z with
+      | intro _ ih_z' => exact ih_z' y h_yz
+
+lemma Acc_of_transGen {α : Sort u} {r : α → α → Prop} {x : α} (h : Acc (TransGen r) x) :
+  Acc r x := by
+  induction h with
+  | intro x _ ih =>
+    apply Acc.intro
+    intro y hy
+    exact ih y (TransGen.single hy)
+-- Show that →+ is Terminating iff → is Terminating
+
+-- The main equivalence theorem for transitive closures
+theorem wellFounded_transGen {α : Sort u} {r : α → α → Prop} :
+  WellFounded (TransGen r) ↔ WellFounded r := by
+  constructor
+  · intro h
+    apply WellFounded.intro
+    intro x
+    exact Acc_of_transGen (h.apply x)
+  · intro h
+    apply WellFounded.intro
+    intro x
+    exact Acc_transGen (h.apply x)
+
+
+/-
+theorem TransTermiffRelTerm (R : ars.ARS α) : ars.Terminating (ars.trans R) ↔ ars.Terminating R := by
+  unfold ars.Terminating
+  constructor
+  · unfold ars.trans
+    sorry
+  · intro hterm
+    apply WellFounded.intro
+    intro a
+    by_contra
+    rw [not_acc_iff_exists_descending_chain] at this
+     -/

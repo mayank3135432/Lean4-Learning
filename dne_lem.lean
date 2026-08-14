@@ -14,3 +14,23 @@ theorem dne_implies_lem : (∀ q : Prop, ¬¬q → q) → (∀ p : Prop, p ∨ �
 
 theorem lem_implies_dne : (∀ p : Prop, p ∨ ¬p) → (∀ q : Prop, ¬¬q → q) :=
     fun llm q hnnq => Or.resolve_right (llm q) hnnq
+
+
+
+
+
+theorem dne_implies_lem' (dnn : ∀ q : Prop, ¬¬q → q) : (∀ p : Prop, p ∨ ¬p) := by
+    intro A
+    have dnlem : ¬(A ∨ ¬A) → False:= by
+        intro h₁
+        have hnp : ¬A := by
+            intro hn
+            have : A ∨ ¬ A := Or.inl hn
+            exact h₁ this
+        apply h₁
+        apply Or.inr
+        exact hnp
+    rw [imp_false] at dnlem
+    have := dnn (A ∨ ¬A)
+    have := this dnlem
+    exact this

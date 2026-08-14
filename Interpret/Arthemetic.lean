@@ -279,14 +279,41 @@ def Term.NumEval (t : Term) (ht : t.isNumericVal) : Nat := match t with
 -- ok i did NOT expact Lean4 to prove totality
 
 
--- Current Bug - does not eval terms like `.Succ .Cond (.isZero tOne) tOne (.Zero)`
+instance : Add (Option (Nat ⊕ Bool)) where
+    add := fun x y => match x, y with
+    |   some (.inl n1), some (.inl n2) => some (.inl (n1 + n2))
+    |   some (.inr t1), some (.inr t2) => some (.inr (t1 || t2))
+    |   _, _ => none
+
+instance : Sub (Option (Nat ⊕ Bool)) where
+    sub := fun x y => match x, y with
+    |   some (.inl n1), some (.inl n2) => some (.inl (n1 - n2))
+    |   some (.inr t1), some (.inr t2) => some (.inr (t1 || ¬ t2))
+    |   _, _ => none
+
+
+namespace OptionNatBoolAdd
+def Sum.add (x y : Option (Nat ⊕ Bool)) : Option (Nat ⊕ Bool) :=
+    match x, y with
+    |   some (.inl n1), some (.inl n2) => some (.inl (n1 + n2))
+    |   some (.inr t1), some (.inr t2) => some (.inr (t1 || t2))
+    |   _, _ => none
+-- Register the Add instance to enable the `+` syntax
+
+
+#eval some (@Sum.inl Nat Bool 3) + some (@Sum.inl Nat Bool 3)
+#eval some (@Sum.inl Nat Bool 3) + some (@Sum.inr Nat Bool .true)
+#eval some (@Sum.inr Nat Bool .false) + some (@Sum.inr Nat Bool .true)
+#check some (none : Option Nat)
+end OptionNatBoolAdd
+
 def Term.Eval (t : Term) : Option (Nat ⊕ Bool) := match t with
 |   .true => some (Sum.inr Bool.true)
 |   .false => some (Sum.inr Bool.false)
 |   .Zero => some (Sum.inl 0)
-|   .Succ t' => if hn : t'.isNumericVal then some (Sum.inl ( 1 + t'.NumEval (by grind))) else none
-|   .Pred t' => if hn : t'.isNumericVal then some (Sum.inl (t'.NumEval (by grind) - 1)) else none
-|   .isZero t' => if hn : t'.isNumericVal then some (Sum.inr (t'.NumEval (by grind) == 0)) else none
+|   .Succ t' => some (Sum.inl 1) + t'.Eval
+|   .Pred t' => t'.Eval - some (Sum.inl 1)
+|   .isZero t' => @Sum.inr Nat Bool (t'.Eval == some (Sum.inl 0))
 |   .Cond t₁ t₂ t₃ =>
     if ht₁some : t₁.Eval.isSome then
         if t₁.Eval.get (by grind) == Sum.inr Bool.true then t₂.Eval
@@ -358,6 +385,8 @@ def te2 : Term :=
 #eval te2.Eval
 def scar : Term := .Succ (te2)
 #eval scar.Eval
-
+#eval te2.Eval
+#eval te2.Succ.Eval
+#eval (Term.Succ (Term.Cond (.isZero tOne) tOne (.Zero))).Eval
 --#eval tCondNested.subterm_Of tTestOne
 end Examples

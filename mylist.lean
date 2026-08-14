@@ -19,14 +19,7 @@ theorem target{α : Type} (l : List α) (n : α) : (rever (l ++ [n])) = n :: rev
     rfl
   rename_i a as ihi
   simp
-  simp at ihi
-  unfold rever
-  rw [ihi]
-  simp
-  conv =>
-    lhs
-    unfold rever
-
+  grind
 theorem rev_rev (l : List α) : rever (rever l) = l := by
   fun_induction rever
   grind
@@ -43,7 +36,7 @@ theorem rev_rev2 (l : List α) : rever (rever l) = l := by
   grind
   rename_i x xs ihi
   generalize hrev : rever xs = ls at *
-  sorry
+  grind
 
 
 theorem lemma {α : Type} (l l': List α) (n : α)
@@ -57,11 +50,4 @@ theorem lemma {α : Type} (l l': List α) (n : α)
     rfl
   rename_i a as ihi
   simp
-  simp at ihi
-  unfold rever
-  rw [ihi]
-  simp
-  conv =>
-    lhs
-    unfold rever
-  sorry
+  grind
