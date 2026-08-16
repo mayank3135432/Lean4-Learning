@@ -245,6 +245,7 @@ theorem ConfluentImpliesLocallyConfluentent (R : ars.ARS α) :
 
 
 /- Theorem 2.1.5 TRaAt -/
+namespace Theorem_2_1_5
 theorem ChurchRosserIffConfluent (R : ars.ARS α) : ars.ChurchRosser R ↔ ars.confluent R := by
   constructor
   · unfold ars.ChurchRosser
@@ -276,17 +277,18 @@ theorem ChurchRosserIffConfluent (R : ars.ARS α) : ars.ChurchRosser R ↔ ars.c
       have t₂ : ars.symmReflTrans R b c := sorry
       sorry
 
+end Theorem_2_1_5
+
 example : ∃ R : ars.ARS α, ¬ (ars.locally_confluent R → ars.confluent R) := by sorry
 
 theorem Newmen_lemma (R : ars.ARS α) : ars.locally_confluent R → ars.Terminating R → ars.confluent R := by
   sorry
 
 
-
-
 /-
 R is transitive iff R* is transitive
  -/
+namespace Excersice_2_4
 lemma Acc_iff_of_iff {α : Sort u} {r₁ r₂ : α → α → Prop} (h : ∀ x y, r₁ x y ↔ r₂ x y) (x : α) :
     Acc r₁ x ↔ Acc r₂ x := by
   constructor
@@ -350,16 +352,100 @@ theorem wellFounded_transGen {α : Sort u} {r : α → α → Prop} :
     intro x
     exact Acc_transGen (h.apply x)
 
-
-/-
-theorem TransTermiffRelTerm (R : ars.ARS α) : ars.Terminating (ars.trans R) ↔ ars.Terminating R := by
-  unfold ars.Terminating
+lemma transGen_inv {α : Type u} (R : ars.ARS α) (x y : α) :
+    TransGen (fun a b => R b a) x y ↔ TransGen R y x := by
   constructor
-  · unfold ars.trans
-    sorry
-  · intro hterm
-    apply WellFounded.intro
-    intro a
-    by_contra
-    rw [not_acc_iff_exists_descending_chain] at this
-     -/
+  · intro h
+    induction h with
+    | single h => exact TransGen.single h
+    | tail _ h_bc ih =>
+      have h_cb : TransGen R _ _ := TransGen.single h_bc
+      exact TransGen.transitive _ _ _ h_cb ih
+  · intro h
+    induction h with
+    | single h => exact TransGen.single h
+    | tail _ h_bc ih =>
+      have h_cb : TransGen (fun a b => R b a) _ _ := TransGen.single h_bc
+      exact TransGen.transitive _ _ _ h_cb ih
+
+theorem TransTermiffRelTerm {α : Type u} (R : ars.ARS α) :
+    ars.Terminating (ars.trans R) ↔ ars.Terminating R := by
+  unfold ars.Terminating
+  unfold ars.trans
+  have h_eq : ∀ a b, (fun x y => TransGen R y x) a b ↔ TransGen (fun x y => R y x) a b := by
+    intro a b
+    exact (transGen_inv R a b).symm
+  rw [wellFounded_iff_of_iff h_eq]
+  exact wellFounded_transGen
+end Excersice_2_4
+
+
+namespace proveThisIsTerminating
+def relm : ars.ARS (Nat × Nat) := fun a₁ a₂ =>
+  match a₁, a₂ with
+  | (0, m + 1), (a, b) => 0 = a ∧ m = b
+  | (m + 1, n), (p, q) => (m = p ∧ n = q) ∨ (m + 1 = p ∧ n = q + 1)
+  | _, _ => False
+
+namespace relmBoolcheck
+def relmCheck : (Nat × Nat) → (Nat × Nat) → Bool := fun a₁ a₂ =>
+  match a₁, a₂ with
+  | (0, m + 1), (a, b) => 0 = a ∧ m = b
+  | (m + 1, n), (p, q) => (m = p ∧ n = q) ∨ (m + 1 = p ∧ n = q + 1)
+  | _, _ => False
+#eval relmCheck (0,4) (0,3)
+#eval relmCheck (6,7) (5,7)
+end relmBoolcheck
+
+example : ars.Terminating relm := by
+  unfold ars.Terminating
+  apply WellFounded.intro
+  intro (n, m)
+  induction n generalizing m with
+  | zero =>
+    induction m with
+    | zero =>
+      apply Acc.intro
+      intro y hy
+      rcases y with ⟨p, q⟩
+      unfold relm at hy
+      grind
+    | succ n hn =>
+      apply Acc.intro
+      intro y hy
+      rcases y with ⟨p, q⟩
+      unfold relm at hy
+      rcases hy with ⟨rfl, rfl⟩
+      grind
+  | succ n hn =>
+    induction m with
+    | zero =>
+      apply Acc.intro
+      intro y hy
+      rcases y with ⟨p, q⟩
+      unfold relm at hy
+      rcases hy with ⟨rfl, rfl⟩ | ⟨_, h2⟩
+      · exact hn 0
+      · contradiction
+    | succ m ih_m =>
+      apply Acc.intro
+      intro y hy
+      rcases y with ⟨p, q⟩
+      unfold relm at hy
+      rcases hy with ⟨rfl, rfl⟩ | ⟨_, h2⟩
+      · exact hn (m + 1)
+      · injection h2 with hq
+        rcases hq with rfl
+        grind
+
+
+
+
+ /-
+def relmCheckyoo : (Nat × Nat) → (Nat × Nat) := fun a₁ =>
+  match a₁ with
+  | (0, m + 1), (a, b) => 0 = a ∧ m = b
+  | (m + 1, n), (p, q) => (m = p ∧ n = q) ∨ (m + 1 = p ∧ n = q + 1)
+  | _, _ => False
+ -/
+end proveThisIsTerminating

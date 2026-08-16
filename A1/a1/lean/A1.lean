@@ -21,24 +21,33 @@ def myLast {α : Type} (l : List α) : Option α :=
   match l with
   | [] => none
   | [a] => a
-  | _::xs => myLast xs
+  | _ :: xs => myLast xs
+
 #eval myLast [1,3,2,5]
+#eval @myLast Nat []
+#eval @myLast String ["Hello", "hi", "qwert"]
+#eval myLast ["Hello", "hi", "qwert"]
 -- P02 (*): Find the last but one element of a list.
 def myButLast {α : Type} (l : List α) : Option (List α) :=
   match l with
   | [] => none
-  | [_] => none
+  | [_] => none -- [b, a]
   | b :: [a] => some [b,a]
   | _ :: b :: xs => myButLast (b :: xs)
+
+#eval myButLast [1,2,3,4,5]
+#eval myButLast [8]
+#eval @myButLast Nat []
 
 -- P03 (*): Find the K'th element of a list (1-indexed).
 def elementAt {α : Type} (l : List α) (k : Nat) : Option α :=
   match k with
-  | 0 => match l with
+  | 0 => none
+  | 1 => match l with
     | [] => none
     | a :: _ => a
   | n + 1 => elementAt l.tail n
-#eval elementAt [3,2,1,5,7] 0
+#eval elementAt [3,2,1,5,7] 2
 #eval elementAt ([] : List Nat) 5
 
 -- P04 (*): Find the number of elements of a list.
@@ -50,8 +59,13 @@ def myLength {α : Type} (l : List α) : Nat :=
 --def accumu {α : Type} ()
 -- P05 (*): Reverse a list.
 def myReverse {α : Type} (l : List α) : List α :=
+  let rec accu (z : List α) (ls : List α) :=
+    match ls with
+    | [] => z
+    | a :: as => accu (a :: z) as
+  accu [] l
 
-  sorry
+#eval myReverse  [9,5,1]
 
 -- P06 (*): Find out whether a list is a palindrome.
 def isPalindrome {α : Type} [BEq α] (l : List α) : Bool :=
