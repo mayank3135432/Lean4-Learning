@@ -1,11 +1,13 @@
-import Mathlib.Logic.Relation
-import Mathlib.Logic.Function.Basic   -- optional, often useful
 import Mathlib.Order.WellFounded
-import Hammer
 
 def isReflexive (r : α → α → Prop) : Prop := ∀ a : α, r a a
 def isSymm (r : α → α → Prop) : Prop := ∀ a b : α, r a b → r b a
 def isTransitive (r : α → α → Prop) : Prop := ∀ a b c : α, r a b → r b c → r a c
+
+-- function : CamelCase
+-- types, typeclasses : Capitalised
+-- theorems : snake_case
+-- abbrev : ALL CAPS
 
 @[grind]
 inductive TransGen {α : Sort u} (r : α → α → Prop) : α → α → Prop
@@ -243,6 +245,12 @@ theorem ConfluentImpliesLocallyConfluentent (R : ars.ARS α) :
 
 -- ONLY TILL THIS
 
+example : ∃ R : ars.ARS α, ¬ (ars.locally_confluent R → ars.confluent R) := by sorry
+
+theorem Newmen_lemma (R : ars.ARS α) : ars.locally_confluent R → ars.Terminating R → ars.confluent R := by
+  sorry
+
+
 
 /- Theorem 2.1.5 TRaAt -/
 namespace Theorem_2_1_5
@@ -254,7 +262,6 @@ theorem ChurchRosserIffConfluent (R : ars.ARS α) : ars.ChurchRosser R ↔ ars.c
     specialize hcr b c
     have t₁ : ars.symmReflTrans R b a := by
       sorry
-
     have : ars.symmReflTrans R b c := by
       unfold ars.symmReflTrans
       --apply ReflTransGen.tail t₁
@@ -277,12 +284,22 @@ theorem ChurchRosserIffConfluent (R : ars.ARS α) : ars.ChurchRosser R ↔ ars.c
       have t₂ : ars.symmReflTrans R b c := sorry
       sorry
 
+theorem ConfluentIffsemiConfluent (R : ars.ARS α) : ars.confluent R ↔ ars.semi_confluent R := by
+  constructor
+  · unfold ars.confluent
+    unfold ars.semi_confluent
+    intro hconf
+    unfold ars.joinable
+    unfold ars.reflTrans
+    intro x y z Rxy hreft
+    sorry
+  · unfold ars.confluent
+    unfold ars.semi_confluent
+    intro hconf
+    unfold ars.joinable
+    unfold ars.reflTrans
+    sorry
 end Theorem_2_1_5
-
-example : ∃ R : ars.ARS α, ¬ (ars.locally_confluent R → ars.confluent R) := by sorry
-
-theorem Newmen_lemma (R : ars.ARS α) : ars.locally_confluent R → ars.Terminating R → ars.confluent R := by
-  sorry
 
 
 /-
@@ -397,6 +414,9 @@ def relmCheck : (Nat × Nat) → (Nat × Nat) → Bool := fun a₁ a₂ =>
 #eval relmCheck (6,7) (5,7)
 end relmBoolcheck
 
+
+#print WellFounded.intro
+
 example : ars.Terminating relm := by
   unfold ars.Terminating
   apply WellFounded.intro
@@ -438,14 +458,4 @@ example : ars.Terminating relm := by
         rcases hq with rfl
         grind
 
-
-
-
- /-
-def relmCheckyoo : (Nat × Nat) → (Nat × Nat) := fun a₁ =>
-  match a₁ with
-  | (0, m + 1), (a, b) => 0 = a ∧ m = b
-  | (m + 1, n), (p, q) => (m = p ∧ n = q) ∨ (m + 1 = p ∧ n = q + 1)
-  | _, _ => False
- -/
 end proveThisIsTerminating

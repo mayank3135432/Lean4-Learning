@@ -10,7 +10,7 @@ def rever {α : Type} (l : List α) : List α :=
   | a :: as => (rever as) ++ [a]
 
 @[grind .]
-theorem target{α : Type} (l : List α) (n : α) : (rever (l ++ [n])) = n :: rever l := by
+theorem target {α : Type} (l : List α) (n : α) : (rever (l ++ [n])) = n :: rever l := by
   fun_induction rever
   · simp
     unfold rever
