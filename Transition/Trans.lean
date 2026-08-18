@@ -1,5 +1,3 @@
-import Mathlib.Order.WellFounded
-
 def isReflexive (r : α → α → Prop) : Prop := ∀ a : α, r a a
 def isSymm (r : α → α → Prop) : Prop := ∀ a b : α, r a b → r b a
 def isTransitive (r : α → α → Prop) : Prop := ∀ a b c : α, r a b → r b c → r a c
@@ -32,10 +30,10 @@ theorem transGen_cases {α : Type u} {R : α → α → Prop} {a c : α} (h : Tr
     rcases ih with h_ab | ⟨d, h_ad, h_db⟩
     · right
       rename_i y z
-      use y
+      refine ⟨y, ?_⟩
       exact ⟨h_ab, TransGen.single hbc⟩
     · right
-      use d
+      refine ⟨d, ?_⟩
       exact ⟨h_ad, TransGen.tail h_db hbc⟩
 
 @[grind]
@@ -163,14 +161,12 @@ theorem terminating_imp_normalizing {α : Type u} {R : ars.ARS α} (h : ars.Term
     rcases h_step with ⟨y, hay⟩
     -- Apply the induction hypothesis to `y` to get its normal form `a'`
     rcases ih y hay with ⟨a', hya', hnf⟩
-    use a'
-    refine ⟨?_, hnf⟩
+    refine ⟨a', ?_, hnf⟩
     -- Prepend the single step `R a y` to `y →* a'` using transitivity
     have hay_star : ars.reflTrans R a y := ReflTransGen.tail ReflTransGen.refl hay
     exact ReflTransGen.transitive hay_star hya'
   · -- Case: `a` cannot transition (it is already a normal form)
-    use a
-    refine ⟨ReflTransGen.refl, ?_⟩
+    refine ⟨a, ReflTransGen.refl, ?_⟩
     unfold ars.isnormalform
     intro y hy
     exact h_step ⟨y, hy⟩
@@ -306,7 +302,7 @@ end Theorem_2_1_5
 R is transitive iff R* is transitive
  -/
 namespace Excersice_2_4
-lemma Acc_iff_of_iff {α : Sort u} {r₁ r₂ : α → α → Prop} (h : ∀ x y, r₁ x y ↔ r₂ x y) (x : α) :
+theorem Acc_iff_of_iff {α : Sort u} {r₁ r₂ : α → α → Prop} (h : ∀ x y, r₁ x y ↔ r₂ x y) (x : α) :
     Acc r₁ x ↔ Acc r₂ x := by
   constructor
   · intro h1
@@ -322,7 +318,7 @@ lemma Acc_iff_of_iff {α : Sort u} {r₁ r₂ : α → α → Prop} (h : ∀ x y
       intro y hy
       exact ih y ((h y x).mp hy)
 
-lemma wellFounded_iff_of_iff {α : Sort u} {r₁ r₂ : α → α → Prop} (h : ∀ x y, r₁ x y ↔ r₂ x y) :
+theorem wellFounded_iff_of_iff {α : Sort u} {r₁ r₂ : α → α → Prop} (h : ∀ x y, r₁ x y ↔ r₂ x y) :
     WellFounded r₁ ↔ WellFounded r₂ := by
   constructor
   · intro wf
@@ -335,7 +331,7 @@ lemma wellFounded_iff_of_iff {α : Sort u} {r₁ r₂ : α → α → Prop} (h :
     exact (Acc_iff_of_iff h x).mpr (wf.apply x)
 
 -- If an element is accessible in r, it is accessible in TransGen r
-lemma Acc_transGen {α : Sort u} {r : α → α → Prop} {x : α} (h : Acc r x) : Acc (TransGen r) x := by
+theorem Acc_transGen {α : Sort u} {r : α → α → Prop} {x : α} (h : Acc r x) : Acc (TransGen r) x := by
   induction h with
   | intro x _ ih =>
     apply Acc.intro
@@ -347,7 +343,7 @@ lemma Acc_transGen {α : Sort u} {r : α → α → Prop} {x : α} (h : Acc r x)
       cases ih_z with
       | intro _ ih_z' => exact ih_z' y h_yz
 
-lemma Acc_of_transGen {α : Sort u} {r : α → α → Prop} {x : α} (h : Acc (TransGen r) x) :
+theorem Acc_of_transGen {α : Sort u} {r : α → α → Prop} {x : α} (h : Acc (TransGen r) x) :
   Acc r x := by
   induction h with
   | intro x _ ih =>
@@ -369,7 +365,7 @@ theorem wellFounded_transGen {α : Sort u} {r : α → α → Prop} :
     intro x
     exact Acc_transGen (h.apply x)
 
-lemma transGen_inv {α : Type u} (R : ars.ARS α) (x y : α) :
+theorem transGen_inv {α : Type u} (R : ars.ARS α) (x y : α) :
     TransGen (fun a b => R b a) x y ↔ TransGen R y x := by
   constructor
   · intro h
