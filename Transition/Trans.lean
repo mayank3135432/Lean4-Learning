@@ -1,3 +1,5 @@
+--import MyProject.Data.Proofs
+
 -- few helper definitons
 def ExistsUnique {α : Type u} (p : α → Prop) : Prop :=
   ∃ x : α, p x ∧ ∀ y : α, p y → y = x
