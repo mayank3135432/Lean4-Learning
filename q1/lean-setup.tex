@@ -1,0 +1,32 @@
+%https://search.brave.com/search?q=latex+listings+lean&conversation=097cfd3828c4030b5c3541614943efd7ad21
+
+% https://github.com/leanprover-community/lean/blob/master/extras/latex/sample.tex
+
+\usepackage[utf8x]{inputenc}
+\usepackage{amssymb, upgreek}
+\usepackage{color}
+%\usepackage[utf8]{inputenc}
+%\usepackage{amssymb}
+
+\usepackage{listings}
+% Load the Lean style definition
+\def\lstlanguagefiles{lstlean.tex}
+\lstset{
+  language=lean,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{keywordcolor},
+  commentstyle=\color{commentcolor},
+  stringstyle=\color{stringcolor},
+  showstringspaces=false,
+  breaklines=true
+}
+
+\usepackage{color}
+\definecolor{keywordcolor}{rgb}{0.7, 0.1, 0.1}   % red
+\definecolor{commentcolor}{rgb}{0.4, 0.4, 0.4}   % grey
+\definecolor{symbolcolor}{rgb}{0.0, 0.1, 0.6}    % blue
+\definecolor{sortcolor}{rgb}{0.1, 0.5, 0.1}      % green
+\definecolor{errorcolor}{rgb}{1, 0, 0}           % bright red
+\definecolor{stringcolor}{rgb}{0.5, 0.3, 0.2}    % brown
+
+\lstset{language=lean}

@@ -191,7 +191,7 @@ def eval (t : BoolTerm) : Bool :=
 --#eval 5 / 0
 namespace examples
 -- Base Constants
-def bTrue  : BoolTerm := .true
+def bTrue : BoolTerm := .true
 def bFalse : BoolTerm := .false
 
 -- Simple Logical Connectives
@@ -244,34 +244,6 @@ def Term.isVal (t : Term) : Prop := match t with
 
 
 
-/-
-TmIf(_,TmTrue(_),t2,t3) →
-t2
-| TmIf(_,TmFalse(_),t2,t3) →
-t3
-| TmIf(fi,t1,t2,t3) →
-let t1' = eval1 t1 in
-TmIf(fi, t1', t2, t3)
-| TmSucc(fi,t1) →
-let t1' = eval1 t1 in
-TmSucc(fi, t1')
-| TmPred(_,TmZero(_)) →
-TmZero(dummyinfo)
-| TmPred(_,TmSucc(_,nv1)) when (isnumericval nv1) →
-nv1
-| TmPred(fi,t1) →
-let t1' = eval1 t1 in
-TmPred(fi, t1')
-| TmIsZero(_,TmZero(_)) →
-TmTrue(dummyinfo)
-| TmIsZero(_,TmSucc(_,nv1)) when (isnumericval nv1) →
-TmFalse(dummyinfo)
-| TmIsZero(fi,t1) →
-let t1' = eval1 t1 in
-TmIsZero(fi, t1')
-| _ →
-raise NoRuleApplies
--/
 @[grind, simp]
 def Term.NumEval (t : Term) (ht : t.isNumericVal) : Nat := match t with
 |   .Zero => 0
@@ -307,6 +279,35 @@ def Sum.add (x y : Option (Nat ⊕ Bool)) : Option (Nat ⊕ Bool) :=
 #check some (none : Option Nat)
 end OptionNatBoolAdd
 
+
+/-
+TmIf(_,TmTrue(_),t2,t3) →
+t2
+| TmIf(_,TmFalse(_),t2,t3) →
+t3
+| TmIf(fi,t1,t2,t3) →
+let t1' = eval1 t1 in
+TmIf(fi, t1', t2, t3)
+| TmSucc(fi,t1) →
+let t1' = eval1 t1 in
+TmSucc(fi, t1')
+| TmPred(_,TmZero(_)) →
+TmZero(dummyinfo)
+| TmPred(_,TmSucc(_,nv1)) when (isnumericval nv1) →
+nv1
+| TmPred(fi,t1) →
+let t1' = eval1 t1 in
+TmPred(fi, t1')
+| TmIsZero(_,TmZero(_)) →
+TmTrue(dummyinfo)
+| TmIsZero(_,TmSucc(_,nv1)) when (isnumericval nv1) →
+TmFalse(dummyinfo)
+| TmIsZero(fi,t1) →
+let t1' = eval1 t1 in
+TmIsZero(fi, t1')
+| _ →
+raise NoRuleApplies
+-/
 def Term.Eval (t : Term) : Option (Nat ⊕ Bool) := match t with
 |   .true => some (Sum.inr Bool.true)
 |   .false => some (Sum.inr Bool.false)
@@ -321,7 +322,9 @@ def Term.Eval (t : Term) : Option (Nat ⊕ Bool) := match t with
     else none
 
 
+
 namespace Examples
+#eval (Term.true).Succ.Eval
 #check Term.true
 #print Term.true
 #check Term.Cond .true .false (.Succ .true)
@@ -390,3 +393,98 @@ def scar : Term := .Succ (te2)
 #eval (Term.Succ (Term.Cond (.isZero tOne) tOne (.Zero))).Eval
 --#eval tCondNested.subterm_Of tTestOne
 end Examples
+/-
+@[grind, simp]
+def Term.Reduce (t₁ : Term) (t₂ : Term) : Prop :=
+    match t₁, t₂ with
+    |   .Cond .true r₂ _, r => r = r₂ -- IfTrue Elim
+    |   .Cond .false _ r₃, r => r = r₃
+    |   .Cond t r₂ r₃, .Cond t' r₂' r₃' => t.Reduce t' → r₂ = r₂' ∧ r₃ = r₃' -- If Elim
+    |   _, _ => False -/
+
+@[grind]
+inductive Term.Reduce : Term → Term → Prop
+  | EifTrue (r₂ r₃ : Term) :
+      Reduce (.Cond .true r₂ r₃) r₂
+  | EifFalse (r₁ r₃ : Term) :
+      Reduce (.Cond .false r₁ r₃) r₃
+  | EifStep (t t' r₂ r₃ : Term) :
+      Reduce t t' →
+      Reduce (.Cond t r₂ r₃) (.Cond t' r₂ r₃)
+
+/-
+example (t : Term) (t' : Term) (t'' : Term) :
+    t.Reduce t' → t.Reduce t'' → t' = t'' := by
+  intro h₁
+  induction h₁
+
+example (t : Term) (t' : Term) (t'' : Term) :
+    t.Reduce t' → t.Reduce t'' → t' = t'' := by
+  intro h₁
+  --induction h₁
+  induction h₁ generalizing t''
+ -/
+
+theorem DetReduce (t : Term) (t' : Term) (t'' : Term) :
+    t.Reduce t' → t.Reduce t'' → t' = t'' := by
+  intro h₁
+  induction h₁ generalizing t'' with
+  | EifTrue r₂ r₃ =>
+    intro h₂
+    cases h₂ with
+    | EifTrue =>
+      rfl
+    | EifStep _ _ _ _ h_step =>
+      cases h_step
+  | EifFalse r₁ r₃ =>
+    intro h₂
+    cases h₂ with
+    | EifFalse =>
+      rfl
+    | EifStep _ _ _ _ h_step =>
+      cases h_step
+  | EifStep c c' r₂ r₃ h_step ih =>
+    intro h₂
+    cases h₂ with
+    | EifTrue =>
+      cases h_step
+    | EifFalse =>
+      cases h_step
+    | EifStep _ c'' _ _ h_step' =>
+      -- Both took an EifStep on the condition: apply IH
+      have hc : c' = c'' := ih c'' h_step'
+      rw [hc]
+
+example (t : Term) (t' : Term) (t'' : Term) :
+    t.Reduce t' → t.Reduce t'' → t' = t'' := by
+  intro h₁ h₂
+  --have := Term.structural_Induction
+  apply Term.structural_Induction
+  unfold Term.direct_subterm_Of
+  intro s hr
+  specialize hr s
+  sorry
+
+/-
+theorem Term.structural_Induction' (P : Term → Prop) :
+    (∀ s : Term, (∀ r : Term, s.Reduce r → P r) → P s) → ∀ s : Term, P s := by
+    intro h t
+
+    induction t with
+    |   true => grind
+    |   false => grind
+    |   Zero => grind
+    |   Succ a a_ih =>
+            specialize h a.Succ
+            grind
+    |   Pred a a_ih => grind
+    |   isZero a a_ih => grind
+    |   Cond a₁ a₂ a₃ ha₁ ha₂ ha₃ =>
+            specialize h (a₁.Cond a₂ a₃)
+            apply h
+            intro r hj
+
+            cases hj
+            grind
+            grind
+ -/
