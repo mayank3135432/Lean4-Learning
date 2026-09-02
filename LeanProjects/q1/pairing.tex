@@ -1,0 +1,27 @@
+
+\documentclass[tikz,border=5pt]{standalone}
+\usetikzlibrary{positioning}
+
+\begin{document}
+\begin{tikzpicture}[->, >=stealth]
+
+% Nodes (hexagon layout, no circles)
+\node (top) {(3, 5)};
+\node (topleft)  [below left=1.5cm and 1.5cm of top] {3};
+\node (topright) [below right=1.5cm and 1.5cm of top] {5};
+\node (bottomleft)  [below=3cm of topleft] {4};
+\node (bottomright) [below=3cm of topright] {10};
+\node (bottom) [below=8cm of top] {(4, 10)};
+
+% Edges with labels
+\draw (top) -- (topleft)    node[midway, above left] {$\pi_1$};
+\draw (top) -- (topright)   node[midway, above right] {$\pi_2$};
+\draw (topleft) -- (bottomleft)   node[midway, left] {$+1$};
+\draw (topright) -- (bottomright) node[midway, right] {$*2$};
+\draw (bottomleft) -- (bottom)    node[midway, below left]
+{$(\_,10)$};
+\draw (bottomright) -- (bottom)   node[midway, below right]
+{$(4,\_)$};
+
+\end{tikzpicture}
+\end{document}

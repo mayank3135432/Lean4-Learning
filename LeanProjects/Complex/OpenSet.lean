@@ -28,3 +28,6 @@ def isContinous_at (f : ℝ → ℝ) (x : ℝ) : Prop :=
 
 def isConnected (S : Set ℂ) := ∃ path : ℝ → ℂ, ∀ x : ℝ, x ∈ Set.Icc 0 1 →
     ContinuousAt path x ∧ path x ∈ S
+
+
+#check ℝ

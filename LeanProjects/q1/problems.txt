@@ -1,0 +1,31 @@
+1.  Given the inductive definition of list below in Lean,
+write a program called append which takes two lists and
+concatenates them.
+
+2. Construct a Fitch-style proof of the following:
+     not (P or Q) implies (not P)
+
+[Hint:  you will need to use Not Elimination and Not
+Introduction Rules]
+
+[Soln: Smith Intro Formal Logic, page 184]
+
+3. Give a proof in Lean, using introduction and elimination
+constructors, of the following first order formula:
+
+(Forall P x -> Q x) -> (Forall P x) -> (Forall Q x)
+
+
+As an appendix, please include the following:
+
+1. Basic Rules of Predicate Logic which should subsume the
+rules for Propositional Logic.
+
+2. The basic syntax of Lean, specially for writing inductive
+definitions. 
+
+
+
+
+
+	
