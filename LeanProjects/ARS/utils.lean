@@ -3,9 +3,9 @@ import Mathlib.Logic.ExistsUnique
 #print ExistsUnique
 -- few helper definitons
 
-macro "∃!" x:ident " : " t:term ", " b:term : term => `(ExistsUnique (fun ($x : $t) => $b))
+/- macro "∃!" x:ident " : " t:term ", " b:term : term => `(ExistsUnique (fun ($x : $t) => $b))
 macro "∃!" x:ident ", " b:term : term => `(ExistsUnique (fun $x => $b))
-
+ -/
 
 def isReflexive (r : α → α → Prop) : Prop := ∀ a : α, r a a
 def isSymm (r : α → α → Prop) : Prop := ∀ a b : α, r a b → r b a
