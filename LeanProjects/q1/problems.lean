@@ -55,7 +55,8 @@ example {P Q : Prop} : ¬ (P ∨ Q) → ¬ P := by
     intro hPQ
     intro hP
     have : P ∨ Q := by apply Or.intro_left Q hP
-    exact hPQ this
+    have my := hPQ this
+    exact my
 
 
 
@@ -65,7 +66,7 @@ example {P Q : Prop} : ¬ (P ∨ Q) → ¬ P := by
 
 example {P Q : α → Prop} : (∀ x, P x → Q x) → (∀ x, P x) → (∀ x, Q x) :=
     fun hPQ hP => fun x => (hPQ x) (hP x)
-
+-- P → (Q → R) == P ∧ Q → Q
 
 example {P Q : α → Prop} : (∀ x, P x → Q x) → (∀ x, P x) → (∀ x, Q x) := by
     intro hPQ hP x

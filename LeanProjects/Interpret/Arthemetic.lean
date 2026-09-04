@@ -17,7 +17,9 @@ inductive Term : Type where
 |   Succ : Term → Term
 |   Pred : Term → Term
 |   isZero : Term → Term
-|   Cond : Term → Term → Term → Term
+|   Cond : Term → (Term → (Term → Term))
+
+-- Term × Term × Term → Term
 deriving Repr, DecidableEq, BEq
 #check 0 - 1
 #check Nat.pred 0
