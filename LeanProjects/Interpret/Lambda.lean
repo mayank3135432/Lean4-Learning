@@ -175,29 +175,9 @@ inductive AlphaEqv : Term → Term → Prop where
       AlphaEqv t₂ t₃ →
       AlphaEqv t₁ t₃
 
---#check Point
--- Point - α, DeicideablEq α
 
-
--- structure Loo where
-
-/- #check Loo
-#print Loo -/
-
-structure Ooo where
-  onef : Nat
-
-#print Ooo
-
-def gg : Ooo := { onef := 2 }
-#print gg
-
-
-inductive noth where
-
-
-#print noth
-
---inductive  where
-
---inductive ctx
+inductive CBN : Term → Term → Prop where
+| beta (x : String) (body arg : Term) :
+    CBN (.apply (.func x body) arg) (body.subst x arg)
+| app (t t' arg : Term) :
+    CBN t t' → CBN (.apply t arg) (.apply t' arg)
