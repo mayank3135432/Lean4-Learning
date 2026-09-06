@@ -1,4 +1,4 @@
--- =============================================================================
+/- -- =============================================================================
 -- CS1.402 Principles of Programming Languages (PoPL 2026-Monsoon @ IIITH)
 -- Assignment 2: Proofs, Refined Types & Termination
 --
@@ -899,7 +899,7 @@ namespace PropType
 
   def someBigNumber : Σ n : Nat, PLift (3 < n) := ⟨7, PLift.up (by omega)⟩
 
-  #eval witness someBigNumber = 7
+  --#eval witness someBigNumber = 7
 
   /-- data can always forget itself into evidence. -/
   theorem sigmaToExists (p : Σ n : Nat, PLift (3 < n)) : ∃ n : Nat, 3 < n := sorry
@@ -1257,3 +1257,4 @@ noncomputable def foo' (h : ∃ x : Nat, x ≥ 3) : Nat := by
   rcases h with ⟨x, hx⟩
 noncomputable def foo' (h : ∃ x : Nat, x ≥ 3) : Nat := by
   rcases h with ⟨x, hx⟩ -/
+ -/
