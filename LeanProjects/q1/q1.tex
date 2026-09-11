@@ -1,47 +1,79 @@
-% from https://www.overleaf.com/learn/latex/Typesetting_exams_in_LaTeX#Basic_example
-\documentclass
-[%
-xcolor,
-%answers,
-10pt%
-]%
-{exam}
-% \include{preamble.tex}
-% \usepackage{xcolor}
+\documentclass[
+answers,
+11pt]{exam}
+
 \usepackage[utf8x]{inputenc}
-\usepackage{amssymb, upgreek}
-\input{math.tex}
-\input{lean-setup.tex}
-\usepackage{color}
-%\input{racket-lang.tex}
+\usepackage[T1]{fontenc}
+
 \usepackage{amssymb}
 \usepackage{amsmath}
 \usepackage{mathtools}
+\usepackage{upgreek}
+\usepackage{graphicx} 
+\usepackage{textalpha}
+\usepackage{float} 
+
+\input{math.tex}
+\input{lean-setup.tex}
+
 \usepackage{tikz}
-%\documentclass[tikz,border=5pt]{standalone}
 \usetikzlibrary{automata, positioning}
-\usepackage[T1]{fontenc}
+
 \usepackage{listings}
 \usepackage{listingsutf8}
 \usepackage[scaled=0.9]{DejaVuSansMono}
-\usepackage{hyperref}
+
+\usepackage[hidelinks]{hyperref}
 
 % exam settings
-\setlength\answerclearance{1.5ex}
-\shadedsolutions
-\definecolor{SolutionColor}{rgb}{0.95,0.98,1}
-\newcommand{\isoln}[1]{\colorbox{red!1!blue!20!green!6}{#1}}
-%\unframedsolutions
 
-\title{POPL Monsoon 2025 IIIT  Quiz 1}
-\date{Sep 1st  2025 3:30-5pm}
-%\author{CompilersInstructors}
+% ============================================================
+% Exam settings
+% ============================================================
+
+\setlength{\answerclearance}{1.5ex}
+
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+\newtcolorbox{rubric}{
+    colback=gray!5,
+    colframe=blue!60,
+    boxrule=0.5pt,
+    arc=2pt,
+    breakable,
+    title={Rubric},
+    fonttitle=\bfseries,
+    left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+
+% Do not use shaded solutions or colored elements.
+% \shadedsolutions
+% \unframedsolutions
+
+
+%\unframedsolutions
+\lstset{
+    basicstyle=\ttfamily\small\color{black},
+    keywordstyle=\bfseries\color{black},
+    commentstyle=\itshape\color{black},
+    stringstyle=\color{black},
+    identifierstyle=\color{black},
+    emphstyle=\color{black},
+    numbers=none,
+    frame=none,
+    breaklines=true,
+    showstringspaces=false
+}
+\title{POPL Monsoon 2026 IIIT  Quiz 1}
+\date{Aug 27th  2025 3:35-4:20pm}
+%\author{PoPL2026Instructors}
 \begin{document}
 \maketitle
 \begin{center}
 \fbox{\fbox{\parbox{5.5in}{\centering
       \begin{enumerate}
-      \item Total Duration:  90min\hfill Total Marks: 90
+      \item Total Duration:  45min\hfill Total Marks: 45
 
       \item Your work will be evaluated for neatness and
         conciseness.  Marks will be deducted for verbose or
@@ -59,86 +91,377 @@ xcolor,
 %\hspace{3em} Seat Number: \enspace \rule{10em}{1px}\\[2em]
 %\noindent Duration: 90min \hfill Total marks: 90
 
-\addpoints
-\gradetable[v][questions]
+%\addpoints
+%\gradetable[v][questions]
 \newpage
 
 
 % -------------
 
 \section{Lean and Lists}
-Given the inductive definition of list below in Lean.
+
 
 \begin{questions}
-  \question[??]:
-    write a program called append which takes two lists and
-    concatenates them.
-\end{questions}
+  \question[15]:
+    Write a program called findMax which takes a Non-Empty List of Natural Numbers and returns the maximum element.
+    [Note: You can use the \texttt{max : Nat -> Nat -> Nat} function which returns the greater of the two inputs]
 
 \begin{lstlisting}
 /-
-Basic properties of lists.
+Definition of NonEmptyList.
 -/
-inductive list (α : Type) : Type
-| nil {} : list
-| cons   : α → list → list
+inductive NonEmptyList : Type
+|   sing (a : Nat)
+|   cons : Nat → NonEmptyList → NonEmptyList
 
-namespace list
+-- fill this
+def findMax (l : NonEmptyList) : Nat :=
+\end{lstlisting}
+\begin{solution}
+    
+\begin{lstlisting}
+def findMax (l : NonEmptyList) : Nat :=
+    match l with
+    |   .sing a => a
+    |   .cons a as => max a (findMax as)
+\end{lstlisting}
+\end{solution}
+\begin{rubric}
+\textbf{Total: 15 points}
 
-notation h :: t  := cons h t
+\begin{enumerate}
+    \item \textbf{Syntax}
+    \begin{itemize}
+        \item (-15 pts) Not Lean-like code
+        \item (0 pts) Correct constructor/pattern names (\texttt{.sing}, \texttt{.cons})
+        \item (0 pts) Constructor/pattern names missing leading dot (\texttt{sing}, \texttt{cons})
+        \item (-5 pts) \texttt{[\ ]} usage; no list-like pattern matching on custom datatypes
+        \item (-3 pts) \texttt{++} or other unavailable primitives; no operators defined on custom type
+    \end{itemize}
 
-end list
+    \item \textbf{Semantics}
+    \begin{itemize}
+        \item (0 pts) Simple solution / non-structural recursion on \texttt{NonEmptyList}
+        \item (0 pts) Using \texttt{let rec} / helper function
+        \item (-3 pts) Mismatched return type, like \texttt{Option} / redefinition
+        \item (-5 pts) Wrong currying/application order, like \texttt{max a findMax as}
+    \end{itemize}
+
+    \item \textbf{\texttt{max} Usage / Redefinition}
+    \begin{itemize}
+        \item (-5 pts) Using \texttt{Nat × Nat → Nat} instead of \texttt{Nat → Nat → Nat} for \texttt{max}
+        \item (up to -5 pts) Deduct if solution handles fewer cases than required
+        \item (0 pts) If solution does extra/unnecessary work beyond the spec, while being correct!
+    \end{itemize}
+\end{enumerate}
+\end{rubric}
+\end{questions}
+
+\vspace{20cm}
+\section{Propositions and Proofs}
+\begin{questions}
+
+\question[15]: Construct a Fitch-style proof of the following proposition.   The Basic Rules of Propositional and Predicate Logic are given in the Appendix.
+$$ \neg (P \lor Q) \to \neg P $$
+\begin{solution}
+\begin{lstlisting}
+    _____________
+1  |  ¬(P ∨ Q)        Premise / Assumption
+   |  ___________
+2  |  |  P            Assumption
+   |  |__________
+3  |  |  P ∨ Q        ∨-Introduction: 2
+4  |  |  ⊥            ¬-Elimination: 1, 3
+5  |  ¬P              ¬-Introduction: 2 - 4
+6  ¬(P ∨ Q) → ¬P      →-Introduction: 1 - 5
+\end{lstlisting}
+\end{solution}
+
+\begin{rubric}
+\textbf{Total: 15 points}
+
+\begin{enumerate}
+    \item \textbf{Rule Application / Parameters} \hfill (7 pts cap per scope)
+    \begin{itemize}
+        \item Each rule application is worth 4 marks; graded on a best-effort basis
+        \item Assumption Elimination: Deduct 1, 1, 2 pts for rule application, rule name, and line index respectively
+        \item Other rules: Deduct 2, 1, 1 pts for rule application, rule name, and line index respectively
+        \item Deductions capped at 7 pts per scope (3 scopes capped at: 7 pts, 4 pts, 4 pts)
+    \end{itemize}
+
+    \item \textbf{Proper Diagram} \hfill (5 pts)
+    \begin{itemize}
+        \item (-1 pt) Wrong horizontal line
+        \item (up to -2 pts) Wrong indentation
+    \end{itemize}
+
+    \item \textbf{Unknown Rules} \hfill (3 pts)
+    \begin{itemize}
+        \item (-3 pts) Deduct for citing a rule not present in the Appendix's Basic Rules without proving it
+    \end{itemize}
+\end{enumerate}
+\end{rubric}
+
+\end{questions}
+\vspace{20cm}
+\section{Lean and Proofs}
+Prove the given proposition in Lean. The Basic Rules of Propositional and Predicate Logic and Lean Syntax are given in the Appendix.
+\begin{questions}
+
+\question[15]: Given predicates $P$ and $Q$, prove that $$
+(\forall x, P (x) \implies Q(x)) \implies (\forall x, P (x)) \implies (\forall x, Q (x))
+$$ You may use tactics or construct a  proof term.
+
+\begin{lstlisting}
+example {P Q : α → Prop} : (∀ x, P x → Q x) → (∀ x, P x) → (∀ x, Q x) := 
+\end{lstlisting}
+\begin{solution}
+\begin{lstlisting}
+example {P Q : α → Prop} : (∀ x, P x → Q x) → (∀ x, P x) → (∀ x, Q x) :=
+    fun hPQ hP x => (hPQ x) (hP x)
+
+
+example {P Q : α → Prop} : (∀ x, P x → Q x) → (∀ x, P x) → (∀ x, Q x) := by
+    intro hPQ hP x
+    have this₁ := hP x
+    have this₂ := hPQ x
+    apply this₂
+    exact this₁
+
+example {P Q : α → Prop} : (∀ x, P x → Q x) → (∀ x, P x) → (∀ x, Q x) := by
+    intro hPQ hP x
+    apply hPQ
+    apply hP
+
+\end{lstlisting}
+\end{solution}
+
+\begin{rubric}
+\textbf{Total: 15 points}
+
+\begin{enumerate}
+    \item \textbf{Introductions} \hfill (3 pts)
+    \begin{itemize}
+        \item (1 pt each) 3 required introductions (\texttt{intro})
+    \end{itemize}
+
+    \item \textbf{Applications} \hfill (12 pts)
+    \begin{itemize}
+        \item (4 pts each) 3 required applications (\texttt{apply} / \texttt{exact} / function application)
+    \end{itemize}
+
+    \item \textbf{Syntax and Validity}
+    \begin{itemize}
+        \item (-15 pts) Tactics/code must be Lean-like, else \textbf{zero} marks
+        \item (-4 pts) Improper function application like \texttt{hPQ x hP x} is invalid
+    \end{itemize}
+\end{enumerate}
+\end{rubric}
+
+\end{questions}
+
+\vspace{10cm}
+% ============================================================
+% APPENDIX
+% ============================================================
+\newpage
+\appendix
+
+\section{Logic and Lean 4 Reference Sheet}
+\label{app:natural-deduction}
+This appendix provides a reference for the basic rules of
+propositional and predicate logic, together with their corresponding
+Lean 4 syntax.  (Source: Logic and Proof (Lean Manual))
+
+
+\subsection{Basic Natural Deduction Rules}
+
+\subsubsection*{Implication}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\linewidth]{implication.png}
+\end{figure}
+
+\subsubsection*{Conjunction}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{conjunction.png}
+\end{figure}
+
+\subsubsection*{Negation}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{negation.png}
+\end{figure}
+
+\subsubsection*{Disjunction}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{disjunction.png}
+\end{figure}
+
+
+\subsubsection*{Truth and Falsity}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.3\linewidth]{truth-and-false.png}
+\end{figure}
+
+\subsubsection*{Bi-implication}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{bi-implication.png}
+\end{figure}
+
+\subsubsection*{The Universal Quantifier}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{forall.png}
+\end{figure}
+
+
+In the introduction rule, $x$ should not be free in any
+uncanceled hypothesis. In the elimination rule, $t$ can be any term that does not clash with any of the bound variables in $A$.
+
+\subsubsection*{The Existential Quantifier}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{exists.png}
+\end{figure}
+
+
+In the introduction rule, $t$ can be any term that does not clash
+with any of the bound variables in $A$. In the elimination rule, $y$ should not be free in $B$ or in any uncanceled hypothesis.
+
+\subsubsection{Inductive Types}
+
+An inductive type is defined by giving its constructors.
+
+For example, a simple list type can be defined as:
+
+\begin{lstlisting}
+inductive List' (α : Type) : Type where
+  | nil  : List' α
+  | cons : α -> List' α -> List' α
+\end{lstlisting}
+
+Here \texttt{α} is a parameter of the inductive type. Every
+constructor produces a value of \texttt{List' α}.
+
+For example:
+
+\begin{lstlisting}
+List'.nil
+List'.cons 1 (List'.cons 2 List'.nil)
 \end{lstlisting}
 
 
-\section{Selection Sort}
-Selection sort is a sorting algorithm that sorts an array
-$a$ by employing the following strategy: First, it finds the
-index $m$ of the maximum element in the initial segment of
-size $b$ of the array $a$ using a function $\id{findmax}$.
-Then it swaps the elements at the index of the maximum with
-the element at the end of the subarray.  It repeats the
-process until the subarray is of length 1 or less.
+\subsubsection{Important Lean 4 Tactics}
 
-\begin{questions}
+\begin{description}
 
-  \question[60]: Implement the selection sort algorithm
-  using mapcode.  You need to define three spaces $I$, $A$
-  and $X$ and three maps $\rho: I\rightarrow X$,
-  $F:X\rightarrow X$   and $\pi: X\rightarrow A$.  Assume
-  the primitives
+\item[\texttt{intro h}]
+Introduces an implication or universally quantified variable into
+the local context.
 
-  \begin{enumerate}
-  \item Basic arithmetic
-  \item $\id{swap}(a,i,j)$ which swaps elements at $i$ and
-    $j$ of the array $a$.  You do NOT need to show its
-    implementation.
-  \item $\id{findmax}$: You do NOT need to show its implementation.
-  \end{enumerate}
+\begin{lstlisting}
+example : P -> Q -> P := by
+  intro hp
+  intro hq
+  exact hp
+\end{lstlisting}
 
-  \question[15]: Trace the mapcode solution for the instance
-  $a=[7, 3, 9, 8]$.
+\item[\texttt{exact h}]
+Closes the current goal using a proof already available in the
+context.
 
-  \question[15]: In the definition of $F$, you would have
-  used $\id{findmax}$ and $\id{swap}$ as primitives.  Draw a
-  separate diagram that traces the details of the computation of the first
-  iteration of $F$ in the trace of selection sort.
+\item[\texttt{apply h}]
+Uses a theorem or hypothesis backwards. If \texttt{h : P -> Q} and
+the goal is $Q$, then \texttt{apply h} changes the goal to $P$.
 
-  Hint:
+\item[\texttt{constructor}]
+Used to construct propositions such as conjunctions and
+bi-implications. Example : [See Appendix B.3.2]
 
-  \begin{enumerate}
-  % \item The arrow $F$ maps the pair $([7, 3, 9, 8], 4)$ to
-  %   $([7, 3, 8, 9], 3)$
-  \item In class, we covered how to trace arbitrary
-    computations that have subcomputations that need to be
-    combined using pairing.  You will need to use pairing.
-    Here is an example of a computation that employs
-    pairing: 
+\item[\texttt{rcases}]
+Deconstructs hypotheses, particularly conjunctions, disjunctions,
+and existential statements.
 
-    \vspace{2em}
-    
-    \includegraphics[scale=1.0]{./pairing.pdf}
-    
-  \end{enumerate}
-\end{questions}
+\begin{lstlisting}
+rcases h with ⟨hp, hq⟩
+rcases h with hp | hq
+rcases h with ⟨x, hx⟩
+\end{lstlisting}
+
+\item[\texttt{left} and \texttt{right}]
+Select the corresponding constructor when proving a disjunction.
+
+\begin{lstlisting}
+example : P -> P \/ Q := by
+  intro hp
+  left
+  exact hp
+\end{lstlisting}
+
+\item[\texttt{use t}]
+Provides $t$ as the witness when proving an existential statement.
+
+\begin{lstlisting}
+example : ∃ x : Nat, x = 0 := by
+  use 0
+  rfl
+\end{lstlisting}
+
+\item[\texttt{rfl}]
+Proves equality when both sides are definitionally equal.
+
+\end{description}
+
+\subsection{Examples}
+
+\subsubsection{Example 1: Implication}
+
+The proposition
+\[
+P\to Q\to P
+\]
+can be proved as follows.
+\begin{lstlisting}
+example {P Q : Prop} : P → Q → P := by
+    intro hp hq ; exact hp
+\end{lstlisting}
+Alternatively can be done via direct proof term:
+
+\begin{lstlisting}
+example {P Q : Prop} : P → Q → P :=
+    fun hp hq => hp
+\end{lstlisting}
+
+\subsubsection{Example 2: Conjunction}
+
+\[
+P\land Q\to Q\land P
+\]
+
+\begin{lstlisting}
+example {P Q : Prop} : P ∧ Q → Q ∧ P := by
+  intro h
+  constructor
+  · exact h.right
+  · exact h.left
+\end{lstlisting}
+Or alternatively
+\begin{lstlisting}
+example {P Q : Prop} : P ∧ Q → Q ∧ P :=
+    fun h => ⟨h.right, h.left⟩
+\end{lstlisting}
+
+\subsubsection{Fitch Style Proof Example}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{fitch.png}
+\end{figure}
 \end{document}

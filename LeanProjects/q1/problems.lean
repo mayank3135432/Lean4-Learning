@@ -31,7 +31,7 @@ inductive NonEmptyList : Type
 def findMax (l : NonEmptyList) : Nat :=
     match l with
     |   .sing a => a
-    |   .cons a as => max a (findMax as)
+    |   .cons a as => max a (findMax as) -- max a b ; max (a,b)
 
 def findbeehive (l : NonEmptyList) : Nat :=
     match l with
