@@ -64,6 +64,31 @@ end
 
 open Term Cmd
 
+/-! ## Pretty printing
+
+`#n` for a λ-variable index, `%n` for a μ-variable index — kept visually
+distinct since this calculus has two independent variable sorts. Every
+compound subexpression is fully parenthesized. -/
+
+def Ty.toString : Ty → String
+  | .atom n => s!"P{n}"
+  | .arrow A B => s!"({A.toString} → {B.toString})"
+
+instance : ToString Ty := ⟨Ty.toString⟩
+
+mutual
+def Term.toString : Term → String
+  | .var n => s!"#{n}"
+  | .lam u => s!"(λ. {u.toString})"
+  | .app t u => s!"({t.toString}) {u.toString}"
+  | .mu c => s!"(μ. {Cmd.toString c})"
+def Cmd.toString : Cmd → String
+  | .named β t => s!"[%{β}]{t.toString}"
+end
+
+instance : ToString Term := ⟨Term.toString⟩
+instance : ToString Cmd := ⟨Cmd.toString⟩
+
 /-! ## Shifting
 
 Two independent shift operations: `shiftL` for the λ-index space (bumped by

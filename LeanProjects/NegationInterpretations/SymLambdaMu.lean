@@ -80,6 +80,32 @@ end
 
 open Tm Cmd
 
+/-! ## Pretty printing
+
+`#n` for the (single-sort) de Bruijn index; `[u]v` for a named command, matching
+the paper's own notation. Every compound subexpression is fully parenthesized. -/
+
+def Ty.toString : Ty → String
+  | .atom n => s!"P{n}"
+  | .negAtom n => s!"¬P{n}"
+  | .arrow A B => s!"({A.toString} → {B.toString})"
+  | .negArrow A B => s!"¬({A.toString} → {B.toString})"
+
+instance : ToString Ty := ⟨Ty.toString⟩
+
+mutual
+def Tm.toString : Tm → String
+  | .var n => s!"#{n}"
+  | .lam u => s!"(λ. {u.toString})"
+  | .app t u => s!"({t.toString}) {u.toString}"
+  | .mu c => s!"(μ. {Cmd.toString c})"
+def Cmd.toString : Cmd → String
+  | .named u v => s!"[{Tm.toString u}]{Tm.toString v}"
+end
+
+instance : ToString Tm := ⟨Tm.toString⟩
+instance : ToString Cmd := ⟨Cmd.toString⟩
+
 /-! ## Shifting and substitution (single index space) -/
 
 mutual

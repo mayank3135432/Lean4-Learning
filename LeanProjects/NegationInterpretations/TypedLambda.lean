@@ -15,7 +15,7 @@ Formalizes `S*→,¬,⊥`: typed λ-calculus (`S→,¬,⊥`) extended with the c
 Variables are de Bruijn indices, so weakening/contraction (which the paper manages
 by treating contexts as sets) come for free from sharing one context list across
 every premise — no separate structural lemmas are needed.
-
+courses
 Reduction closures, `NormalForm`, `SN` etc. are all reused from `Reduce` in
 `LeanProjects/ARS/ARS.lean` via the `Reduction` typeclass, rather than redefined.
 -/
@@ -54,6 +54,26 @@ inductive Term where
 
 open Term
 
+/-! ## Pretty printing
+
+De Bruijn indices are rendered `x_n`; every compound subexpression is fully
+parenthesized (no precedence tracking) so the output is unambiguous. -/
+
+def Ty.toString : Ty → String
+  | .atom n => s!"P{n}"
+  | .neg A => s!"¬{A.toString}"
+  | .arrow A B => s!"({A.toString} → {B.toString})"
+  | .bot => "⊥"
+
+instance : ToString Ty := ⟨Ty.toString⟩
+
+def Term.toString : Term → String
+  | .var n => s!"x_{n}"
+  | .lam u => s!"(λ. {u.toString})"
+  | .app t u => s!"({t.toString}) {u.toString}"
+
+instance : ToString Term := ⟨Term.toString⟩
+
 /-- Shift free indices `≥ c` up by `d`. -/
 def Term.shift (d : Nat) : Nat → Term → Term
   | c, .var n => if n < c then .var n else .var (n + d)
@@ -89,7 +109,7 @@ inductive Typed : Ctx → Term → Ty → Prop where
   | negElim {Γ t u A} : Typed Γ t (.neg A) → Typed Γ u A → Typed Γ (.app t u) .bot
   | dneg {Γ u A} : Typed Γ u (.neg (.neg A)) → Typed Γ u A
 
-/-! ## Reduction (β only, with full congruence closure) -/
+/-! ## Reduction Relation -/
 
 inductive Step : Term → Term → Prop where
   | beta {u v} : Step (.app (.lam u) v) (Term.subst0 v u)
@@ -162,6 +182,8 @@ def term23 : Term := .app (.lam (.app (.var 0) (.var 2))) (.var 0)
 
 /-- `(x)f`, the one-step reduct of `term23`. -/
 def reduct23 : Term := .app (.var 0) (.var 1)
+
+#eval term23.toString
 
 theorem term23_step : Step term23 reduct23 := by
   have h := @Step.beta (.app (.var 0) (.var 2)) (.var 0)

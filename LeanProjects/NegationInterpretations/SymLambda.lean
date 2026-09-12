@@ -78,6 +78,34 @@ end
 
 open Tm Cmd
 
+/-! ## Pretty printing
+
+`#n` for the de Bruijn index; `⟨u, v⟩`/`σ₁(u)`/`σ₂(u)` and `u * v` matching the
+paper's own notation for pairing, injection and the named term/"cut". Every
+compound subexpression is fully parenthesized. -/
+
+def Ty.toString : Ty → String
+  | .atom n => s!"P{n}"
+  | .negAtom n => s!"¬P{n}"
+  | .and A B => s!"({A.toString} ∧ {B.toString})"
+  | .or A B => s!"({A.toString} ∨ {B.toString})"
+
+instance : ToString Ty := ⟨Ty.toString⟩
+
+mutual
+def Tm.toString : Tm → String
+  | .var n => s!"#{n}"
+  | .pair u v => s!"⟨{u.toString}, {v.toString}⟩"
+  | .inl u => s!"σ₁({u.toString})"
+  | .inr u => s!"σ₂({u.toString})"
+  | .lam c => s!"(λ. {Cmd.toString c})"
+def Cmd.toString : Cmd → String
+  | .cut u v => s!"({Tm.toString u} * {Tm.toString v})"
+end
+
+instance : ToString Tm := ⟨Tm.toString⟩
+instance : ToString Cmd := ⟨Cmd.toString⟩
+
 /-! ## Shifting and substitution -/
 
 mutual
