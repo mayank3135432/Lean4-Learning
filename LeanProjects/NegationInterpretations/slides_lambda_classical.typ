@@ -19,6 +19,8 @@
 
 // --- PRESENTATION CONTENT ---
 
+
+
 = Naive Classical Negation
 
 This presentation shows the side effects of naively introducting Double Negation into Lambda Calculus. 
@@ -29,9 +31,9 @@ Take a SImply type system with variables and abstractions.
 
 False is usually constructed as $ ⊥ := lambda x. lambda y. y$ and Negation is usually constructed as $¬A := A → ⊥$.
 
-Let's add false and negation as primitives instead. We get ssystem $S_(→, ¬, ⊥)$ . 
+Let's add false and negation as primitives instead. We get system $S_(→, ¬, ⊥)$ . 
 
-= $S_(→, ¬, ⊥)$ Rules
+= $S_(→, ¬, ⊥)$ Typing Rules
 
 We have the following rules
 - var $ x : A ⊢ x : A $

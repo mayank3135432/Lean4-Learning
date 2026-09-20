@@ -78,7 +78,7 @@ instance : ToString Ty := ⟨Ty.toString⟩
 
 mutual
 def Term.toString : Term → String
-  | .var n => s!"#{n}"
+  | .var n => s!"x_{n}"
   | .lam u => s!"(λ. {u.toString})"
   | .app t u => s!"({t.toString}) {u.toString}"
   | .mu c => s!"(μ. {Cmd.toString c})"
