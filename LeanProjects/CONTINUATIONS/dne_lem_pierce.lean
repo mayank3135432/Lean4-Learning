@@ -102,3 +102,6 @@ example (P Q R : Prop) : (P ∧ Q) ∨ R ↔ (P ∨ R) ∧ (Q ∨ R) := by
 
 example (P : Prop) : P ∨ P → P := by
     exact fun a ↦ Or.elim a (fun a ↦ a) fun a ↦ a
+
+theorem pierce_implies_dne (pierce : ∀ p q : Prop, ((p → q) → p) → p) : ∀ q : Prop, ¬¬q → q := by
+    sorry
