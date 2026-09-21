@@ -50,31 +50,6 @@ theorem equfact : ∀ n, better_fact n .TopK = fact n := by
     |   case2 m ih1 =>
             simp [better_fact]
             apply helper
-
-def fib (n : Nat) : Nat := match n with
-|   0 => 0
-|   1 => 1
-|   n + 2 => fib (n + 1) + fib n
-
--- yesh this does not work
-def fib_k_BAD (n : Nat) (k : Cont Nat) : Nat :=
-    match n with
-    |   0 => apply_k k 0
-    |   1 => apply_k k 1
-    |   n + 2 => fib_k_BAD (n + 1) (Cont.CloK (fun v => fib_k_BAD n (Cont.CloK (fun w => v + w) k)) k)
-#eval fib 7
-#eval fib_k_BAD 4 Cont.TopK
-
--- neither does this
-def fib_k (n : Nat) (k : Cont Nat) : Nat :=
-    match n with
-    |   0 => apply_k k 0
-    |   1 => apply_k k 1
-    |   n + 2 => fib_k (n + 1) (Cont.CloK (fun v => fib_k n (Cont.CloK (fun w => v + w) k)) k)
-
-#eval fib 4
-#eval fib_k 4 .TopK
-
 end ADT_Cont
 
 namespace GADT_Cont
@@ -127,43 +102,11 @@ def fact_k (n : Nat) : Cont Nat Nat := match n with
 |   m + 1 => do
         let res ← fact_k m
         pure (n * res)
+
 #eval fact 5
 #eval runCont (fact_k 5) (fun v => v)
 #eval runCont (fact_k 5) (fun v => 2*v)
 
-theorem helper : (m + 2) * (fact_k m >>= fun res ↦ pure ((m + 1) * res)) (fun v ↦ v)
-    = (fact_k (m + 1) >>= fun res ↦ pure ((m + 2) * res)) (fun v ↦ v) := by
-    simp [fact_k, pure, bind]
-    induction m with
-    |   zero =>
-            simp [fact_k, pure] -- wtf
-    |   succ n hn =>
-            simp [fact_k, pure, bind]
-
-            sorry
-theorem lem : (m + 1) * fact m = fact_k m fun x ↦ (m + 1) * x := by
-    induction m with
-    |   zero =>
-            simp [fact, fact_k, pure]
-    |   succ n hn =>
-            simp [fact, fact_k, bind, pure, hn]
-
-            sorry
-
-theorem lemm {m : Nat} {foo : Nat → Nat} : (m + 1) * (fact_k m foo) = fact_k m fun x ↦ (m + 1) * (foo x) := by
-    induction m generalizing foo with
-    |   zero =>
-            simp [fact_k, pure]
-    |   succ n hn =>
-            --simp [fact_k, bind, pure] at hn
-            simp [fact_k, bind, pure]
-
-
-            --generalize
-
-            sorry
-
---theorem helper : better_fact n k = apply_k k (fact n) := by
 theorem fact_and_fact {m : Nat} {foo : Nat → Nat} : (fact_k m foo) = foo (fact m) := by
     induction m generalizing foo with
     |   zero =>
