@@ -65,6 +65,7 @@ def fib (n : Nat) : Nat := match n with
 |   TopK : Cont ρ ρ
 |   CloK : (α → (Cont ρ β) → β) → Cont ρ β → Cont ρ
  -/
+-- Negative occurence ... does not work
 /-
 def apply_k (k : Cont ρ α) (v : α) : ρ :=
     match k with
@@ -113,7 +114,7 @@ theorem fact_and_fact {m : Nat} {foo : Nat → Nat} : (fact_k m foo) = foo (fact
             simp [fact_k, pure, fact]
     |   succ n hn =>
             simp only [fact_k, bind, pure, fact]
-            rw [@hn (fun v ↦ foo ((n + 1) * v))]
+            rw [@hn (fun v => foo ((n + 1) * v))]
 
 theorem fact_eq_fact : ∀ n, fact n = runCont (fact_k n) (fun v => v) := by
     intro n
@@ -126,5 +127,80 @@ theorem fact_eq_fact : ∀ n, fact n = runCont (fact_k n) (fun v => v) := by
             rw [← @fact_and_fact m (fun x => (m + 1) * x)]
 
 #print fact_and_fact
+
+def fib (n : Nat) : Nat := match n with
+|   0 => 0
+|   1 => 1
+|   n + 2 => fib (n + 1) + fib n
+
+def fib_k (n : Nat) : Cont Nat Nat := match n with
+|   0 => pure 0
+|   1 => pure 1
+|   n + 2 => do
+        let res₁ ← fib_k n
+        let res₂ ← fib_k (n + 1) -- skonger beehive
+        pure (res₁ + res₂)
+
+#print fib_k
+
+
+
+#eval fib 6
+#eval (fib_k 6) (fun v => v)
+#eval (fib_k 6) (fun v => 2*v)
+-- fun x ↦ fib_k (n + 1) fun x_1 ↦ x + x_1
+#eval fib 8
+#eval (fib_k 6) (fun x ↦ fib_k (6 + 1) fun x_1 ↦ x + x_1)
+def foo : Nat → Nat → Nat := fun x y => x * y
+#eval (fun x ↦ fib_k (6 + 1) fun x_1 ↦ (foo x x_1)) (fib 6)
+#eval (fib_k 6) (fun x ↦ fib_k (6 + 1) fun x_1 ↦ (foo x x_1))
+
+theorem fib_my_fib {m : Nat} {foo : Nat → Nat → Nat} :
+    fib_k m (fun x => fib_k (m + 1) fun x₁ => (foo x x₁))
+    = (fun x => fib_k (m + 1) fun x₁ => (foo x x₁)) (fib m) := by
+    induction m generalizing foo with
+    |   zero =>
+            simp [fib_k, fib, pure]
+    |   succ n hn =>
+            simp [fib_k, bind, pure]
+            simp at hn
+            induction n with
+            |   zero => simp [fib, fib_k, pure]
+            |   succ n hn' =>
+                    have := @hn (fun x₁ x₂ => foo (x₁ + fib n) (x₂))
+                    sorry
+                -- myf x₁ x₂ := foo (x₁ + fib (n)) (x₂ + x₁)
+
+theorem fib_and_fib {m : Nat} {foo : Nat → Nat} : (fib_k m foo) = foo (fib m) := by
+    induction m generalizing foo with
+    |   zero => simp [fib_k, fib, pure]
+    |   succ n hn =>
+            cases n with
+            |   zero =>
+                    simp [fib_k, fib, pure]
+            |   succ n =>
+                    have := @hn (fun v => foo (fib n + v))
+                    have t₂ : fib n + fib (n + 1) = fib (n + 1 + 1) := by
+                        simp [fib]
+                        grind
+                    rw [t₂] at this
+                    rw [← this]
+                    simp [fib_k, pure, bind]
+
+                    sorry
+
+theorem fib_eq_fib : ∀ n, fib n = runCont (fib_k n) (fun v => v) := by
+    intro n
+    simp [runCont]
+    induction n with
+    |   zero =>
+            simp [fib, fib_k, pure]
+    |   succ n hn =>
+            induction n with
+            |   zero => simp [fib, fib_k, pure]
+            |   succ n hn' =>
+                    simp [fib, fib_k, pure, bind]
+
+                    sorry
 
 end MonadicCont
