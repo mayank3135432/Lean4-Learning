@@ -128,6 +128,7 @@ theorem insert_BST : ∀ (α : Type) (k : Nat) (v : V) (t : tree V),
     grind
     rename_i l x v' r h ihi
 
+
     sorry
     sorry
     sorry

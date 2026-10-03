@@ -78,6 +78,7 @@ theorem dne_implies_IMPLIES_OR (dne : ∀ q : Prop, ¬¬q → q) : ∀ p q : Pro
 
 
 #print axioms dne_implies_IMPLIES_OR
+#print dne_implies_IMPLIES_OR
 #check Classical.byCases
 #check Classical.not_not
 #check Or.elim
@@ -104,4 +105,12 @@ example (P : Prop) : P ∨ P → P := by
     exact fun a ↦ Or.elim a (fun a ↦ a) fun a ↦ a
 
 theorem pierce_implies_dne (pierce : ∀ p q : Prop, ((p → q) → p) → p) : ∀ q : Prop, ¬¬q → q := by
-    sorry
+    intro r hnnr
+    have h₃ := (fun q p => pierce p q) False r
+    exact h₃ (fun u => (False.elim) (hnnr u))
+
+#check False.elim
+example : (p → q) → (q → r) → (p → r) := by
+    intro hpq hqr
+    exact fun a ↦ Forall.Elim' hqr (hpq a)
+--example : ¬ (¬ p → p) := by grind
