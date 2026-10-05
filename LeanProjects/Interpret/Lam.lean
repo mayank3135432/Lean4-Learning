@@ -239,3 +239,11 @@ theorem paralell_implies_beta_eta : ∀ M M' : Term, M.ParalellRewrite M' → Re
   · sorry
 
 -- this is hard
+
+def gg := (Term.lam ((var 0).app (var 0))).app (Term.lam ((var 0).app (var 0)))
+#eval gg
+
+
+
+theorem looptyloop : Term.BetaRewrite ((Term.lam ((var 0).app (var 0))).app (Term.lam ((var 0).app (var 0))))
+  ((Term.lam ((var 0).app (var 0))).app (Term.lam ((var 0).app (var 0)))) := by

@@ -94,6 +94,43 @@ def callCC {r α β : Type} (f : (α → Cont r β) → Cont r α) : Cont r α :
     fun k => f (fun x => fun _ => k x) k
 
 
+namespace examples
+
+#check Classical.em
+def ex1 : Cont r Nat := callCC (β := Unit) fun _exit => pure 5
+#eval runCont ex1 (fun v => v + 1)      -- 6
+
+def ex2 : Cont r Nat := callCC (β := Nat) fun exit => do
+    let x ← exit 10
+    pure (x + 1000)
+#eval runCont ex2 (fun v => v + 1)      -- 11
+
+def safeDiv (a b : Nat) : Cont r Nat := callCC (β := Unit) fun exit => do
+    if b = 0 then exit 0
+    pure (a / b)
+#eval runCont (safeDiv 10 2) id         -- 5
+#eval runCont (safeDiv 10 0) id         -- 0
+
+def prodAux (exit : Nat → Cont r Nat) : List Nat → Cont r Nat
+|   [] => pure 1
+|   0 :: _ => exit 0
+|   x :: xs => do
+        let p ← prodAux exit xs
+        pure (x * p)
+
+def prod (xs : List Nat) : Cont r Nat := callCC fun exit => prodAux exit xs
+#eval runCont (prod [2, 3, 4]) id       -- 24
+#eval runCont (prod [2, 0, 4]) id       -- 0
+
+def ex5 : Cont r Nat := do
+    let v ← callCC (β := Nat) fun exit => do
+        let _ ← exit 10
+        pure 999
+    pure (v * 2)
+#eval runCont ex5 id                    -- 20
+end examples
+
+
 def fact (n : Nat) : Nat := match n with
 |   0 => 1
 |   m + 1 => n * fact m
@@ -104,6 +141,8 @@ def fact_k (n : Nat) : Cont Nat Nat := match n with
         let res ← fact_k m
         pure (n * res)
 
+#check @callCC Nat Nat Nat (fun _ => (pure 1))
+--#eval runCont (@callCC Nat Nat Nat (fun k => )) (fun v => v)
 #eval fact 5
 #eval runCont (fact_k 5) (fun v => v)
 #eval runCont (fact_k 5) (fun v => 2*v)
@@ -146,7 +185,8 @@ def fib_k (n : Nat) : Cont Nat Nat := match n with
 
 
 #eval fib 6
-#eval (fib_k 6) (fun v => v)
+#eval (fib_k 6)
+    (fun v => v)
 #eval (fib_k 6) (fun v => 2*v)
 -- fun x ↦ fib_k (n + 1) fun x_1 ↦ x + x_1
 #eval fib 8
@@ -155,52 +195,18 @@ def foo : Nat → Nat → Nat := fun x y => x * y
 #eval (fun x ↦ fib_k (6 + 1) fun x_1 ↦ (foo x x_1)) (fib 6)
 #eval (fib_k 6) (fun x ↦ fib_k (6 + 1) fun x_1 ↦ (foo x x_1))
 
-theorem fib_my_fib {m : Nat} {foo : Nat → Nat → Nat} :
-    fib_k m (fun x => fib_k (m + 1) fun x₁ => (foo x x₁))
-    = (fun x => fib_k (m + 1) fun x₁ => (foo x x₁)) (fib m) := by
-    induction m generalizing foo with
-    |   zero =>
-            simp [fib_k, fib, pure]
-    |   succ n hn =>
-            simp [fib_k, bind, pure]
-            simp at hn
-            induction n with
-            |   zero => simp [fib, fib_k, pure]
-            |   succ n hn' =>
-                    have := @hn (fun x₁ x₂ => foo (x₁ + fib n) (x₂))
-                    sorry
-                -- myf x₁ x₂ := foo (x₁ + fib (n)) (x₂ + x₁)
-
-theorem fib_and_fib {m : Nat} {foo : Nat → Nat} : (fib_k m foo) = foo (fib m) := by
-    induction m generalizing foo with
-    |   zero => simp [fib_k, fib, pure]
-    |   succ n hn =>
-            cases n with
-            |   zero =>
-                    simp [fib_k, fib, pure]
-            |   succ n =>
-                    have := @hn (fun v => foo (fib n + v))
-                    have t₂ : fib n + fib (n + 1) = fib (n + 1 + 1) := by
-                        simp [fib]
-                        grind
-                    rw [t₂] at this
-                    rw [← this]
-                    simp [fib_k, pure, bind]
-
-                    sorry
+theorem fib_and_fib {m : Nat} : ∀ foo : Nat → Nat, (fib_k m foo) = foo (fib m) := by
+    fun_induction fib m with
+    |   case1 => intro foo; rfl
+    |   case2 => intro foo; rfl
+    |   case3 n ih₁ ih₂ =>
+            intro foo
+            simp only [fib_k, bind, pure]
+            rw [ih₂, ih₁, Nat.add_comm]
 
 theorem fib_eq_fib : ∀ n, fib n = runCont (fib_k n) (fun v => v) := by
     intro n
-    simp [runCont]
-    induction n with
-    |   zero =>
-            simp [fib, fib_k, pure]
-    |   succ n hn =>
-            induction n with
-            |   zero => simp [fib, fib_k, pure]
-            |   succ n hn' =>
-                    simp [fib, fib_k, pure, bind]
-
-                    sorry
+    simp only [runCont]
+    rw [fib_and_fib]
 
 end MonadicCont
