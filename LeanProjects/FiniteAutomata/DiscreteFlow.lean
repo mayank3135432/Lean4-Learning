@@ -28,19 +28,11 @@ def Fix (F : X → X) (x : X) : Prop := x = F x
 
 def Conv (F : X → X) (x : X) := ∃ n, Fix F (iter F n x)
 
+
 inductive ReachesFix (F : X → X) : X → Type where
 |   trivial {x : X} (hx : x = F x) : ReachesFix F x
 |   step {x₁ : X} (t₁ : ReachesFix F (F x₁)) : ReachesFix F x₁
 
-/- def ReachesFix.revstep (F : X → X) : ∀ x₁, ReachesFix F x₁ → ReachesFix F (F x₁) := by
-    intro x hx
-    cases hx with
-    |   trivial hx =>
-            rw [←hx]
-            exact ReachesFix.trivial hx
-    |   step t₁ =>
-            exact t₁
--/
 def ReachesFix.revstep {F : X → X} {x : X} (R : ReachesFix F x) : ReachesFix F (F x) :=
     match R with
     |   trivial hx => by
@@ -62,15 +54,6 @@ theorem ReachesFix_dec (F : X → X) {x : X} (R : ReachesFix F x) (hnx : x ≠ F
             exact False.elim (hnx hx)
     |   @step x R' =>
             simp [ReachesFix.size, ReachesFix.revstep]
-/- theorem ReachesFix_dec' (F : X → X) {x : X} (R : ReachesFix F x) (hR : R.size = 1 + (R.revstep).size) : x ≠ F x := by
-    induction R with
-        |   trivial hx =>
-                simp [ReachesFix.size, ReachesFix.revstep] at hR
-                grind
-        |   @step x R' t_ih =>
-                simp [ReachesFix.size, ReachesFix.revstep] at hR
-
-                sorry -/
 
 theorem Suffer [DecidableEq X] (F : X → X) {x : X} (R : ReachesFix F x) : Conv F x := by
     simp [Conv, Fix]
@@ -127,26 +110,9 @@ theorem map_preserves_conv [DecidableEq X] (F : X → X) (x : X) (hx : Conv F x)
 
 
 #check Classical.choose
---noncomputable def ntoFix [DecidableEq X] (F : X → X) (x : X) (hx : Conv F x) : Nat := Classical.choose hx
-
-/- theorem hntoFix [DecidableEq X] (F : X → X) (x : X) (hx : Conv F x) :
-    ntoFix F x hx = 1 + (ntoFix F (F x) (map_preserves_conv F x hx)) := by
-    --simp [ntoFix, Classical.choose, iter, Fix]
-
-    sorry
- -/
-/-
-
-def loop [DecidableEq X] (F : X → X) (x : X) (hx : Conv F x) : X :=
-    if x = F x then x
-    else loop F (F x) (map_preserves_conv F x hx)
-    termination_by Classical.choose hx
-    decreasing_by
-        rename_i inst hnx
-        sorry -/
 
 
-
+-- F^∞
 def loop [DecidableEq X] (F : X → X) (x : X) (R : ReachesFix F x) : X :=
     if x = F x then x
     else loop F (F x) (R.revstep)
