@@ -67,10 +67,11 @@ def REval (S : @Model Cell Addr Var) : @rexpr Var → Addr ⊕ Int ⊕ Garbage
         |   _ => Sum.inr (Sum.inr Garbage.bot)
 
 
+
 namespace examples
 /-
 def der : @Model Nat Nat String where
-    pointsTo -/
+  pointsTo :=  -/
 
 end examples
 
