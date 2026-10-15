@@ -31,15 +31,6 @@ theorem isSorted_append : isSorted (la ++ lb) → isSorted lb := by
 def pm (l : List Nat) (hl : l ≠ []) : (List Nat) × (Nat) :=
   (l.erase (l.max hl), l.max hl)
 
-partial def BS' : (List Nat) × (List Nat) → (List Nat) × (List Nat)
-  | ([], l) => ([], l)
-  | (u :: us, s) =>
-    let (l, m) := pm (u :: us) (by simp)
-    BS' (l, (m :: s))
-
-#check List.length_erase
-#check List.max_mem
-
 -- idk, Selection Sort
 def BS (u : List Nat) (s : List Nat) : (List Nat) × (List Nat) :=
   match u with
@@ -52,7 +43,6 @@ def BS (u : List Nat) (s : List Nat) : (List Nat) × (List Nat) :=
   decreasing_by
     exact this
 
-#eval BS' ([3,2,4,1], [8,9])
 #eval BS [3,2,4,1] [8,9]
 #eval BS [3,8,2,9,4,1] []
 #check List.le_max_of_mem
@@ -79,120 +69,6 @@ theorem lemma_BS_sorted (hS : isSorted S) (hUS : ∀ u ∈ U, ∀ s ∈ S, u ≤
       · exact List.le_max_of_mem hu_weak
       · exact hUS u hu_weak
 #check List.mem_erase_of_ne
-theorem lemma_beehive (hmelem : me ∈ (x :: us)) : isPerm (x :: (us ++ s)) ((x :: us).erase me ++ me :: s) := by
-  unfold isPerm
-  intro n
-  constructor
-  · simp
-    intro hnx
-    cases hnx
-    · rename_i h
-      by_cases hme : n = me
-      · simp [hme]
-      · have := List.mem_erase_of_ne hme (l := (x :: us)).mpr
-        rw [h] at this
-        rw [h]
-        simp [this]
-    rename_i h
-    cases h
-    · rename_i h
-      by_cases hme : n = me
-      · simp [hme]
-      · have := List.mem_erase_of_ne hme (l := (x :: us)).mpr (by simp [h])
-        simp [this]
-    · rename_i h
-      simp [h]
-  · simp
-    intro hnx
-    grind
-
-theorem lemma_BS_perma : isPerm (U ++ S) ((BS U S).1 ++ (BS U S).2) := by
-  fun_induction BS
-  · simp [isPerm]
-  · rename_i s x us LM h₁ ih1
-    have : isPerm (x :: us ++ s) (LM.fst ++ LM.snd :: s) := by
-      simp [LM, pm]
-      simp [lemma_beehive, List.max_mem]
-    apply isPerm_trans this ih1
-
-/-
-theorem Selection_Sort_correctness : ∀ l, (isSorted (Selecton_Sort l)) ∧ isPerm l (Selecton_Sort l) := by
-  intro lis
-  constructor
-  · simp [Selecton_Sort]
-    induction lis
-    · simp [BS]
-      exact isSorted.trivial
-    · rename_i a as ih
-      simp [BS, pm]
-       -/
-
-#check @lemma_BS_sorted
-
-theorem lemma_BS' : x ∈ (BS U S).snd → x ∈ U ∨ x ∈ S := by
-  intro hx
-  fun_induction BS
-  · rename_i S
-    grind
-  · rename_i s S X US LM th₁
-    have t₂ := th₁ hx
-    simp [US, pm] at t₂
-    cases t₂ <;> grind
-
-theorem lemma_BS : x ∈ U ∨ x ∈ S → x ∈ (BS U S).snd := by
-  intro hUS
-  fun_induction BS
-  · grind
-  · rename_i S s X us LM ht₁
-    simp [us, pm]
-    simp [us, pm] at LM
-    simp [us, pm] at ht₁
-    apply ht₁
-    cases hUS
-    · rename_i hUS
-      simp at hUS
-      cases hUS
-      · rename_i hUS
-        rw [hUS]
-        by_cases hs : s = (s :: X).max (by grind)
-        · grind
-        · left
-          grind
-      · grind
-    · grind
-
-theorem Selection_Sort_correctness_not_yet : ∀ l, (isSorted (Selecton_Sort l)) ∧ isPerm l (Selecton_Sort l) := by
-  intro lis
-  --have := @lemma_BS_sorted [] lis isSorted.trivial (by grind)
-  constructor
-  · simp [Selecton_Sort]
-    exact isSorted_append (@lemma_BS_sorted [] lis isSorted.trivial (by grind))
-  · unfold isPerm
-    intro x
-    constructor
-    · unfold Selecton_Sort
-      intro hx
-      induction lis
-      · simp at hx
-      · rename_i a as ih
-        by_cases hxa : x = a
-        · grind [lemma_BS]
-        · --have : x ∈ as := by grind
-          have := ih (by grind)
-          simp only [BS, pm]
-          apply lemma_BS
-          simp only [List.mem_cons, List.not_mem_nil, or_false]
-          grind
-    · unfold Selecton_Sort
-      intro hx
-      induction lis
-      · grind [BS]
-      · rename_i a as ih
-        have := lemma_BS' hx
-        grind
-
-#print axioms Selection_Sort_correctness_not_yet
-#print Selection_Sort_correctness_not_yet
 #check List.perm_cons_erase
 
 

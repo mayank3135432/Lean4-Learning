@@ -1,0 +1,116 @@
+import LeanProjects.CONTINUATIONS.Continue
+set_option relaxedAutoImplicit true
+
+namespace basic_cont
+
+inductive Tree where
+  | branch : Nat → Tree → Tree → Tree
+  | leaf : Nat → Tree
+
+
+-- sum up leaf values of tree
+def Tree.leafsum (t : Tree) : Nat := match t with
+  | .leaf n => n
+  | .branch _ tl tr => tl.leafsum + tr.leafsum
+
+/- def contsum : Tree → (Nat → Nat) → Nat := fun t k => match t with
+  | .leaf n => k n
+  | .branch tl tr =>
+      let sumr := contsum tr (fun v => v)
+      contsum tl (fun w => k (w + sumr))
+ -/
+
+def contsum : Tree → (Nat → Nat) → Nat := fun t k => match t with
+  | .leaf n => k n
+  | .branch _ tl tr =>
+      contsum tl (fun w => contsum tr (fun v => k (v + w)) )
+
+def not4sum : Tree → (Nat → Nat) → Nat := fun t k => match t with
+  | .leaf n => if n ≠ 4 then k n else 1000
+  | .branch _ tl tr =>
+      not4sum tl (fun w => not4sum tr (fun v => k (v + w)) )
+/-
+def not4sum (t : Tree) (ret : Nat → Nat) : Nat :=  match t with
+  | .leaf n => if n ≠ 4 then k n else 1000
+  | .branch _ tl tr =>
+      not4sum tl (fun w => not4sum tr (fun v => k (v + w)) ) -/
+namespace Examples
+
+-- Example 1: A single leaf containing the number 5
+def ex1 : Tree :=
+  Tree.leaf 5
+
+-- Example 2: A simple branch with two leaves (3 and 7)
+def ex2 : Tree :=
+  Tree.branch 1 (Tree.leaf 3) (Tree.leaf 7)
+
+-- Example 3: A deeper tree with nested branches
+def ex3 : Tree :=
+  Tree.branch 0
+    (Tree.leaf 1)
+    (Tree.branch 0
+      (Tree.leaf 2)
+      (Tree.branch 0 (Tree.leaf 3) (Tree.leaf 4)))
+
+#eval ex3.leafsum
+#eval contsum ex3 id
+#eval not4sum ex3 id
+
+end Examples
+
+def fib : Nat → Nat
+  | 0 => 0
+  | 1 => 1
+  | n + 2 => fib n + fib (n + 1)
+
+def fib_k : Nat → (Nat → Nat) → Nat
+  | 0, k => k 0
+  | 1, k => k 1
+  | n + 2, k =>
+      fib_k (n + 1) (fun v => fib_k n (fun w => k (w + v)))
+
+#eval fib 7
+#eval fib_k 7 (fun v => v) = fib 7
+#guard fib_k 7 (fun v => v) = fib 7
+#guard fib_k 10 (fun v => v) = fib 10
+
+end basic_cont
+
+namespace MonadicCont
+
+
+inductive Tree where
+  | branch : Nat → Tree → Tree → Tree
+  | leaf : Nat → Tree
+
+
+-- sum up leaf values of tree
+def leafsum (t : Tree) : Nat := match t with
+  | .leaf n => n
+  | .branch _ tl tr => leafsum tl + leafsum tr
+
+def leafsum_k : Tree → Cont Nat Nat
+  | .leaf n => do pure n
+  | .branch _ tl tr => do
+      let lr ← leafsum_k tr
+      let ll ← leafsum_k tl
+      pure (ll + lr)
+
+def ex3 : Tree :=
+  Tree.branch 0
+    (Tree.leaf 1)
+    (Tree.branch 0
+      (Tree.leaf 2)
+      (Tree.branch 0 (Tree.leaf 3) (Tree.leaf 4)))
+
+#eval leafsum_k ex3 (fun v => v)
+#check foo
+theorem leafsum_and_leafsum {k} : leafsum_k root k = k (leafsum root) := by
+  fun_induction leafsum root generalizing k
+  · rename_i n
+    rfl
+  · rename_i a tl tr ihl ihr
+    simp [leafsum_k, bind, pure]
+    rw [ihr, ihl]
+
+end MonadicCont

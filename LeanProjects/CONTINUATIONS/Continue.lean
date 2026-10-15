@@ -1,10 +1,12 @@
 --set_option trace.compiler.ir.result true
+
+
+namespace basic_cont
+
 def fact : Nat → Nat :=
     fun n => match n with
     |   0 => 1
     |   m + 1 => n * fact m
-
-namespace basic_cont
 def fact_k (n : Nat) (k : Nat → Nat) : Nat :=
     match n with
     |   0 => k 1
@@ -19,6 +21,12 @@ namespace ADT_Cont
 inductive Cont (α : Type) : Type where
 |   TopK : Cont α
 |   CloK : (α → α) → Cont α → Cont α
+
+
+def fact : Nat → Nat :=
+    fun n => match n with
+    |   0 => 1
+    |   m + 1 => n * fact m
 
 def apply_k (k : Cont α) (v  : α) : α :=
     match k with
@@ -182,8 +190,6 @@ def fib_k (n : Nat) : Cont Nat Nat := match n with
 
 #print fib_k
 
-
-
 #eval fib 6
 #eval (fib_k 6)
     (fun v => v)
@@ -208,5 +214,6 @@ theorem fib_eq_fib : ∀ n, fib n = runCont (fib_k n) (fun v => v) := by
     intro n
     simp only [runCont]
     rw [fib_and_fib]
+
 
 end MonadicCont

@@ -114,3 +114,11 @@ example : (p → q) → (q → r) → (p → r) := by
     intro hpq hqr
     exact fun a ↦ Forall.Elim' hqr (hpq a)
 --example : ¬ (¬ p → p) := by grind
+
+
+theorem ligma (pierce : ∀ p q : Prop, ((p → q) → p) → p) : ∀ q : Prop, ¬¬q → q := by
+    grind
+#print axioms ligma
+#print ligma
+
+--#check Lean.Grind.AC
