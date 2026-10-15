@@ -13,13 +13,6 @@ def Tree.leafsum (t : Tree) : Nat := match t with
   | .leaf n => n
   | .branch _ tl tr => tl.leafsum + tr.leafsum
 
-/- def contsum : Tree → (Nat → Nat) → Nat := fun t k => match t with
-  | .leaf n => k n
-  | .branch tl tr =>
-      let sumr := contsum tr (fun v => v)
-      contsum tl (fun w => k (w + sumr))
- -/
-
 def contsum : Tree → (Nat → Nat) → Nat := fun t k => match t with
   | .leaf n => k n
   | .branch _ tl tr =>
@@ -29,11 +22,7 @@ def not4sum : Tree → (Nat → Nat) → Nat := fun t k => match t with
   | .leaf n => if n ≠ 4 then k n else 1000
   | .branch _ tl tr =>
       not4sum tl (fun w => not4sum tr (fun v => k (v + w)) )
-/-
-def not4sum (t : Tree) (ret : Nat → Nat) : Nat :=  match t with
-  | .leaf n => if n ≠ 4 then k n else 1000
-  | .branch _ tl tr =>
-      not4sum tl (fun w => not4sum tr (fun v => k (v + w)) ) -/
+
 namespace Examples
 
 -- Example 1: A single leaf containing the number 5
@@ -82,7 +71,7 @@ namespace MonadicCont
 inductive Tree where
   | branch : Nat → Tree → Tree → Tree
   | leaf : Nat → Tree
-
+deriving DecidableEq, Repr
 
 -- sum up leaf values of tree
 def leafsum (t : Tree) : Nat := match t with
@@ -113,4 +102,75 @@ theorem leafsum_and_leafsum {k} : leafsum_k root k = k (leafsum root) := by
     simp [leafsum_k, bind, pure]
     rw [ihr, ihl]
 
+theorem leafsum_eq_leafsum : leafsum_k root id = leafsum root :=
+  leafsum_and_leafsum
+
+
+def not4sum_k : Tree → Cont Nat Nat
+  | .leaf n =>
+      if n ≠ 4 then do pure n
+      else fun _ => 1000
+  | .branch _ tl tr => do
+      let lr ← not4sum_k tr
+      let ll ← not4sum_k tl
+      pure (ll + lr)
+
+
+def not4sum_k' : Tree → Cont Nat Nat
+  | .leaf n =>
+      if n ≠ 4 then do pure n
+      else fun _ => 1000
+  | .branch _ tl tr => do
+      let ll ← not4sum_k' tl
+      let lr ← not4sum_k' tr
+      pure (ll + lr)
+
+#eval not4sum_k ex3 id
+#eval not4sum_k (.leaf 4) id
+
+def Tree.has_at_leaf : Tree → Nat → Prop
+  | .leaf n, m => m = n
+  | .branch _ tl tr, m => tl.has_at_leaf m ∨ tr.has_at_leaf m
+
+--#eval ex3.has_at_leaf 4
+/-
+inductive Tree.hasleaf : Tree → Nat → Prop where
+  | leaves {n : Nat} : Tree.hasleaf (.leaf n) n
+  | branchesleft {m n : Nat} {t tr : Tree} : t.hasleaf n → (.branch m t tr).hasleaf n -/
+-- awesome github
+/- theorem not4eqnot4' : not4sum_k t = not4sum_k' t := by
+  induction t
+  · rename_i n tl tr ihl ihr
+    simp [not4sum_k, not4sum_k', pure, bind]
+    rw [ihl, ihr]
+     -/
+
+
+theorem not4sum_k_const1000 : not4sum_k t (fun _ => 1000) = 1000 := by
+  induction t
+  · rename_i n tl tr ihl ihr
+    simp [not4sum_k, pure, bind, ihl, ihr]
+  · rename_i n
+    by_cases hn : n = 4
+    simp [not4sum_k, hn]
+    simp [not4sum_k, pure, hn]
+
+
+
+theorem hhh : root.has_at_leaf 4 → not4sum_k root k = 1000 := by
+  intro h
+  induction root generalizing k with
+    | leaf n =>
+        cases h
+        simp [not4sum_k]
+    | branch a tl tr ihl ihr =>
+        cases h
+        · rename_i h
+          simp [not4sum_k, bind, pure]
+          simp [ihl, h]
+          apply not4sum_k_const1000
+        · rename_i h
+          simp [not4sum_k, bind, pure]
+          rw [ihr]
+          exact h
 end MonadicCont
