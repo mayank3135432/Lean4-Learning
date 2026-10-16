@@ -132,20 +132,6 @@ def Tree.has_at_leaf : Tree → Nat → Prop
   | .leaf n, m => m = n
   | .branch _ tl tr, m => tl.has_at_leaf m ∨ tr.has_at_leaf m
 
---#eval ex3.has_at_leaf 4
-/-
-inductive Tree.hasleaf : Tree → Nat → Prop where
-  | leaves {n : Nat} : Tree.hasleaf (.leaf n) n
-  | branchesleft {m n : Nat} {t tr : Tree} : t.hasleaf n → (.branch m t tr).hasleaf n -/
--- awesome github
-/- theorem not4eqnot4' : not4sum_k t = not4sum_k' t := by
-  induction t
-  · rename_i n tl tr ihl ihr
-    simp [not4sum_k, not4sum_k', pure, bind]
-    rw [ihl, ihr]
-     -/
-
-
 theorem not4sum_k_const1000 : not4sum_k t (fun _ => 1000) = 1000 := by
   induction t
   · rename_i n tl tr ihl ihr
@@ -173,4 +159,81 @@ theorem hhh : root.has_at_leaf 4 → not4sum_k root k = 1000 := by
           simp [not4sum_k, bind, pure]
           rw [ihr]
           exact h
+
+
+#check callCC (fun fk : (Nat → Cont Nat Nat) => fk 0)
+#eval callCC (fun fk : (Nat → Cont Nat Nat) => leafsum_k ex3) id
+
+def leafsum_k' (t : Tree) : Cont Nat Nat :=
+  callCC (fun k : (Nat → Cont Nat Nat) =>
+    match t with
+      | .leaf n => do pure n
+      | .branch _ tl tr => do
+          let lr ← leafsum_k' tr
+          let ll ← leafsum_k' tl
+          pure (lr + ll)
+  )
+#eval leafsum_k' ex3 id
+
+
+def not4sum_k'' (t : Tree) : Cont Nat Nat :=
+  callCC (fun k : (Nat → Cont Nat Nat) =>
+    match t with
+      | .leaf n => if n ≠ 4 then do pure n else k 1000
+      | .branch _ tl tr => do
+          let lr ← not4sum_k'' tr
+          let ll ← not4sum_k'' tl
+          pure (lr + ll)
+  )
+#eval not4sum_k'' ex3 id
+#eval not4sum_k ex3 id
+#eval not4sum_k'' ex3 (fun v => 2*v)
+
+/-
+/-
+theorem not4sum_and_not4sum''
+  (ihl : not4sum_k tl = not4sum_k'' tl) (ihr : not4sum_k tr = not4sum_k'' tr) :
+  not4sum_k (.branch x tl tr) = not4sum_k'' (.branch x tl tr) := by
+    unfold not4sum_k
+    unfold not4sum_k''
+    unfold callCC
+    simp [pure, bind, ]
+    rw [ihl, ihr]
+    grind -/
+/- theorem not4sum_and_not4sum'' (ht : ∀ n, t ≠ .leaf n) : not4sum_k t = not4sum_k'' t := by
+  induction t
+  · rename_i x tl tr ihl ihr
+     -/
+
+ -/
+/- theorem not4sum_eq_not4sum'' : ∀ t, not4sum_k t = not4sum_k'' t := by
+  intro t
+  induction t
+  · rename_i x tl tr ihl ihr
+    unfold not4sum_k
+    unfold not4sum_k''
+    unfold callCC
+    simp [pure, bind, ]
+    rw [ihl, ihr]
+    grind
+  · simp [not4sum_k, not4sum_k'', pure]
+    unfold callCC
+    rename_i a
+    by_cases ha : a = 4
+    · simp [ha] -/
+/-
+theorem not4sum_eq_not4sum'' : ∀ t, not4sum_k t = not4sum_k'' t id := by
+  intro t
+  induction t
+  · rename_i x tl tr ihl ihr
+    unfold not4sum_k
+    unfold not4sum_k''
+    unfold callCC
+    simp [pure, bind, ]
+
+    sorry
+  · simp [not4sum_k, not4sum_k'', pure]
+    unfold callCC
+    rename_i a
+    by_cases ha : a = 4 <;> simp [ha] -/
 end MonadicCont
