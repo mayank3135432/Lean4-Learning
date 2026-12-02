@@ -102,6 +102,9 @@ def ex3 : Tree :=
       (Tree.leaf 2)
       (Tree.branch 0 (Tree.leaf 3) (Tree.leaf 4)))
 
+--example : True := by
+
+
 #eval leafsum_k ex3 (fun v => v)
 #check foo
 theorem leafsum_and_leafsum {k} : leafsum_k root k = k (leafsum root) := by
