@@ -102,7 +102,7 @@ assume that all systems we design are implicitly clocked and there is one global
 subsystems of a system.
  -/
 
--- ayo wtf
+-- ayo what
 /-
 The dynamics of a system S = ⟨X, X0, U, −→
 S , Y, h⟩ suitably extended and interconnected with a
